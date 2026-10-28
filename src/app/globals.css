@@ -3,13 +3,61 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+
+  /* Token desain Tada! (dari Figma) */
+  --brand-500: #3b82f6;
+  --brand-600: #2563eb;
+
+  --bg-halaman: #f8fafc;
+  --bg-brand-lembut: #eff6ff;
+  --bg-permukaan: #ffffff;
+  --garis-default: #e2e8f0;
+  --garis-tegas: #64748b;
+  --teks-utama: #0f172a;
+  --teks-sekunder: #475569;
+  --teks-samar: #64748b;
+  --teks-brand: var(--brand-500);
+  --teks-bahaya: #991b1b;
+  --teks-di-brand: #ffffff;
+  --aksi-utama: var(--brand-500);
+  --aksi-utama-hover: var(--brand-600);
+  --sla-terlambat-bg: #fef2f2;
+  --sla-terlambat-teks: #991b1b;
+  --sla-aman-bg: #f0fdf4;
+  --sla-aman-teks: #14532d;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-jakarta);
   --font-mono: var(--font-geist-mono);
+
+  --color-bg-halaman: var(--bg-halaman);
+  --color-bg-brand-lembut: var(--bg-brand-lembut);
+  --color-bg-permukaan: var(--bg-permukaan);
+  --color-garis-default: var(--garis-default);
+  --color-garis-tegas: var(--garis-tegas);
+  --color-teks-utama: var(--teks-utama);
+  --color-teks-sekunder: var(--teks-sekunder);
+  --color-teks-samar: var(--teks-samar);
+  --color-teks-brand: var(--teks-brand);
+  --color-teks-bahaya: var(--teks-bahaya);
+  --color-teks-di-brand: var(--teks-di-brand);
+  --color-aksi-utama: var(--aksi-utama);
+  --color-aksi-utama-hover: var(--aksi-utama-hover);
+  --color-sla-terlambat-bg: var(--sla-terlambat-bg);
+  --color-sla-terlambat-teks: var(--sla-terlambat-teks);
+  --color-sla-aman-bg: var(--sla-aman-bg);
+  --color-sla-aman-teks: var(--sla-aman-teks);
+
+  --radius-sudut-sm: 6px;
+  --radius-sudut-md: 10px;
+  --radius-sudut-lg: 12px;
+
+  /* Elevasi/1 Kartu */
+  --shadow-kartu: 0px 1px 2px 0px rgba(15, 23, 41, 0.04),
+    0px 1px 3px 0px rgba(15, 23, 41, 0.06);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,5 +70,5 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-jakarta), Arial, Helvetica, sans-serif;
 }
