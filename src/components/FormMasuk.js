@@ -30,7 +30,7 @@ export default function FormMasuk({ baruDaftar = false }) {
         setError(hasil.message || "Surel atau kata sandi salah. Coba lagi.");
         return;
       }
-      router.push("/");
+      router.push("/laporanSaya");
     } catch {
       setError("Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.");
     } finally {
