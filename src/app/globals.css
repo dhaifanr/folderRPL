@@ -1,11 +1,6 @@
 @import "tailwindcss";
 
 :root {
-  --bg-halaman: #f8fafc;
-  --bg-permukaan: #ffffff;
-  --bg-lembut: #f1f5f9;
-  --bg-brand-lembut: #eff6ff;
-  --brand-500: #3b82f6;
   --background: #ffffff;
   --foreground: #171717;
 
@@ -16,20 +11,20 @@
   --bg-halaman: #f8fafc;
   --bg-brand-lembut: #eff6ff;
   --bg-permukaan: #ffffff;
+  --bg-lembut: #f1f5f9;
   --garis-default: #e2e8f0;
   --garis-tegas: #64748b;
   --teks-utama: #0f172a;
   --teks-sekunder: #475569;
   --teks-samar: #64748b;
-  --teks-di-brand: #ffffff;
-  --peran-publik: #475569;
-  --status-diproses-bg: #dbeafe;
-  --status-diproses-teks: #1e40af;
   --teks-brand: var(--brand-500);
   --teks-bahaya: #991b1b;
   --teks-di-brand: #ffffff;
+  --peran-publik: #475569;
   --aksi-utama: var(--brand-500);
   --aksi-utama-hover: var(--brand-600);
+  --status-diproses-bg: #dbeafe;
+  --status-diproses-teks: #1e40af;
   --sla-terlambat-bg: #fef2f2;
   --sla-terlambat-teks: #991b1b;
   --sla-aman-bg: #f0fdf4;
@@ -39,21 +34,13 @@
 @theme inline {
   --color-background: var(--bg-halaman);
   --color-foreground: var(--teks-utama);
-  --font-sans: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
-}
-
-body {
-  background: var(--bg-halaman);
-  color: var(--teks-utama);
-  font-family: var(--font-sans);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-jakarta);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
 
   --color-bg-halaman: var(--bg-halaman);
   --color-bg-brand-lembut: var(--bg-brand-lembut);
   --color-bg-permukaan: var(--bg-permukaan);
+  --color-bg-lembut: var(--bg-lembut);
   --color-garis-default: var(--garis-default);
   --color-garis-tegas: var(--garis-tegas);
   --color-teks-utama: var(--teks-utama);
@@ -78,15 +65,8 @@ body {
     0px 1px 3px 0px rgba(15, 23, 41, 0.06);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--bg-halaman);
+  color: var(--teks-utama);
   font-family: var(--font-jakarta), Arial, Helvetica, sans-serif;
 }
