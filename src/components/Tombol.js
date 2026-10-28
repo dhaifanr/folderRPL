@@ -1,0 +1,43 @@
+import Link from "next/link";
+
+const VARIAN = {
+  utama:
+    "bg-aksi-utama text-teks-di-brand hover:bg-aksi-utama-hover disabled:opacity-60",
+  sekunder:
+    "bg-bg-permukaan border border-garis-tegas text-teks-utama hover:bg-bg-halaman",
+  teks: "text-teks-brand hover:underline",
+};
+
+const UKURAN = {
+  sm: "h-10 px-4",
+  md: "h-12 px-6",
+};
+
+/**
+ * Tombol aksi (komponen Figma "Tombol").
+ * Pakai `href` untuk navigasi (dirender sebagai Link), selain itu jadi <button>.
+ */
+export default function Tombol({
+  varian = "utama",
+  ukuran = "md",
+  href,
+  className = "",
+  children,
+  ...props
+}) {
+  const kelas = `inline-flex shrink-0 items-center justify-center gap-2 rounded-sudut-md text-base leading-6 font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksi-utama disabled:cursor-not-allowed ${VARIAN[varian]} ${UKURAN[ukuran]} ${className}`;
+
+  if (href) {
+    return (
+      <Link href={href} className={kelas} {...props}>
+        {children}
+      </Link>
+    );
+  }
+
+  return (
+    <button className={kelas} {...props}>
+      {children}
+    </button>
+  );
+}
