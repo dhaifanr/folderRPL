@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function HalamanDaftar() {
   return (
-    <div className="flex flex-1 flex-col bg-bg-halaman">
+    <div className="flex flex-1 flex-col bg-bg-brand-lembut">
       <Header />
 
       <main className="flex w-full flex-col items-center px-4 pt-8 pb-12 sm:px-20">
@@ -22,7 +22,7 @@ export default function HalamanDaftar() {
 
           <FormDaftar />
 
-          <div className="flex w-full items-start justify-center gap-1">
+          <div className="flex w-full items-center justify-center gap-1">
             <p className="text-base leading-6 whitespace-nowrap text-teks-sekunder">
               Sudah punya akun?
             </p>

@@ -12,7 +12,7 @@ const MENU = [
  */
 export default function Header({ menuAktif = "beranda" }) {
   return (
-    <header className="flex h-16 w-full shrink-0 items-center justify-between border-b border-garis-default bg-bg-permukaan px-4 sm:px-8">
+    <header className="flex h-16 w-full shrink-0 items-center justify-between border-b border-garis-default bg-bg-brand-lembut px-4 sm:px-8">
       <div className="flex h-full items-center gap-10">
         <Link href="/" className="flex items-baseline gap-2 whitespace-nowrap">
           <span className="text-xl leading-7 font-bold text-teks-brand">

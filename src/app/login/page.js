@@ -6,9 +6,12 @@ export const metadata = {
   title: "Masuk · Tada!",
 };
 
-export default function HalamanMasuk() {
+export default async function HalamanMasuk({ searchParams }) {
+  // Diisi oleh halaman daftar setelah akun berhasil dibuat (/login?daftar=sukses)
+  const baruDaftar = (await searchParams).daftar === "sukses";
+
   return (
-    <div className="flex flex-1 flex-col bg-bg-halaman">
+    <div className="flex flex-1 flex-col bg-bg-brand-lembut">
       <Header />
 
       <main className="flex w-full flex-col items-center px-4 pt-12 pb-12 sm:px-20 sm:pt-24">
@@ -20,16 +23,18 @@ export default function HalamanMasuk() {
             Masuk untuk membuat dan memantau laporan.
           </p>
 
-          <FormMasuk />
+          <FormMasuk baruDaftar={baruDaftar} />
 
-          <div className="flex w-full items-start justify-center gap-1">
-            <p className="text-base leading-6 whitespace-nowrap text-teks-sekunder">
-              Belum punya akun?
-            </p>
-            <Tombol href="/register" varian="teks">
-              Daftar
-            </Tombol>
-          </div>
+          {!baruDaftar && (
+            <div className="flex w-full items-center justify-center gap-1">
+              <p className="text-base leading-6 whitespace-nowrap text-teks-sekunder">
+                Belum punya akun?
+              </p>
+              <Tombol href="/register" varian="teks">
+                Daftar
+              </Tombol>
+            </div>
+          )}
         </div>
       </main>
     </div>

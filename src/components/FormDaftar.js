@@ -47,7 +47,7 @@ export default function FormDaftar() {
         setError(hasil.message || "Akun belum bisa dibuat. Periksa data lalu coba lagi.");
         return;
       }
-      router.push("/login");
+      router.push("/login?daftar=sukses");
     } catch {
       setError("Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.");
     } finally {

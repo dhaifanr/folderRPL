@@ -6,7 +6,7 @@ import Input from "./Input";
 import Peringatan from "./Peringatan";
 import Tombol from "./Tombol";
 
-export default function FormMasuk() {
+export default function FormMasuk({ baruDaftar = false }) {
   const router = useRouter();
   const [error, setError] = useState(null);
   const [memproses, setMemproses] = useState(false);
@@ -40,7 +40,17 @@ export default function FormMasuk() {
 
   return (
     <form onSubmit={handleSubmit} className="flex w-full flex-col gap-5">
-      {error && <Peringatan judul="Gagal masuk" pesan={error} />}
+      {error ? (
+        <Peringatan judul="Gagal masuk" pesan={error} />
+      ) : (
+        baruDaftar && (
+          <Peringatan
+            jenis="sukses"
+            judul="Sukses Daftar"
+            pesan="Silahkan login menggunakan akun Anda"
+          />
+        )
+      )}
 
       <Input
         id="email"
