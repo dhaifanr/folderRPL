@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import PetaLaporanPage from "./petaLaporan";
+import DetailLaporanPage from "./detailLaporan";
 
 const METRICS = [
   { label: "Laporan masuk bulan ini", value: "134" },
@@ -205,6 +206,9 @@ export default async function HomePage({
   const { page } = await searchParams;
   if (page === "petaLaporan") {
     return <PetaLaporanPage />;
+  }
+  if (page === "detailLaporan") {
+    return <DetailLaporanPage />;
   }
 
   return (

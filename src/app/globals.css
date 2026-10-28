@@ -25,10 +25,14 @@
   --aksi-utama-hover: var(--brand-600);
   --status-diproses-bg: #dbeafe;
   --status-diproses-teks: #1e40af;
+  --status-menunggu-bg: #fef3c7;
+  --status-menunggu-teks: #78350f;
   --sla-terlambat-bg: #fef2f2;
   --sla-terlambat-teks: #991b1b;
   --sla-aman-bg: #f0fdf4;
   --sla-aman-teks: #14532d;
+  --sla-mendekati-bg: #fffbeb;
+  --sla-mendekati-teks: #78350f;
 }
 
 @theme inline {
@@ -51,10 +55,16 @@
   --color-teks-di-brand: var(--teks-di-brand);
   --color-aksi-utama: var(--aksi-utama);
   --color-aksi-utama-hover: var(--aksi-utama-hover);
+  --color-status-diproses-bg: var(--status-diproses-bg);
+  --color-status-diproses-teks: var(--status-diproses-teks);
+  --color-status-menunggu-bg: var(--status-menunggu-bg);
+  --color-status-menunggu-teks: var(--status-menunggu-teks);
   --color-sla-terlambat-bg: var(--sla-terlambat-bg);
   --color-sla-terlambat-teks: var(--sla-terlambat-teks);
   --color-sla-aman-bg: var(--sla-aman-bg);
   --color-sla-aman-teks: var(--sla-aman-teks);
+  --color-sla-mendekati-bg: var(--sla-mendekati-bg);
+  --color-sla-mendekati-teks: var(--sla-mendekati-teks);
 
   --radius-sudut-sm: 6px;
   --radius-sudut-md: 10px;

@@ -389,7 +389,7 @@ export default function PetaLaporanPage() {
             </div>
 
             <Link
-              href="#detail-laporan"
+              href="/?page=detailLaporan"
               className="flex h-[48px] w-full items-center justify-center rounded-[10px] border border-[var(--garis-tegas)] bg-[var(--bg-permukaan)] px-[24px] text-[16px] font-semibold leading-[24px] text-[var(--teks-utama)] transition-colors hover:bg-[var(--bg-lembut)]"
             >
               Lihat detail
