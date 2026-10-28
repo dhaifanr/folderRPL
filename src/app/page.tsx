@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import PetaLaporanPage from "./petaLaporan";
 
@@ -208,47 +209,66 @@ export default async function HomePage({
 
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-[var(--bg-halaman)]">
-      {/* Background Art & Atmospheric Layers (from Figma node 71:4027) */}
+      {/* Background Art & Atmospheric Layers (Optimized with Next/Image & GPU-friendly gradients) */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="mx-auto relative h-full max-w-[1440px]">
+        <div className="relative mx-auto h-full max-w-[1440px]">
           {/* Masjid Agung Sumedang (Hero Right Background) */}
           <div className="absolute left-[434px] top-[7px] h-[804px] w-[1219px] opacity-95">
-            <img
+            <Image
               alt=""
-              className="h-[101.12%] w-[100.08%] max-w-none object-cover"
               src="/assets/masjid-agung-sumedang.png"
+              width={1219}
+              height={804}
+              priority
+              quality={75}
+              sizes="(max-width: 1024px) 100vw, 1219px"
+              className="h-[101.12%] w-[100.08%] max-w-none object-cover"
             />
           </div>
 
           {/* Menara Kujang Jatigede Blurred Left Glow */}
-          <div className="absolute left-[-3px] top-[156px] h-[655px] w-[800px] blur-[50px]">
-            <img
+          <div className="absolute left-[-3px] top-[156px] h-[655px] w-[800px] blur-[24px]">
+            <Image
               alt=""
-              className="size-full max-w-none object-cover"
               src="/assets/menara-kujang-jatigede.png"
+              width={400}
+              height={328}
+              quality={60}
+              sizes="400px"
+              className="size-full max-w-none object-cover"
             />
           </div>
 
           {/* Lower Section Background Image */}
           <div className="absolute left-[1px] top-[811px] h-[960px] w-[1438px] opacity-50">
-            <img
+            <Image
               alt=""
-              className="size-full max-w-none object-cover"
               src="/assets/bg-section-2.png"
+              width={1438}
+              height={960}
+              loading="lazy"
+              quality={70}
+              sizes="100vw"
+              className="size-full max-w-none object-cover"
             />
           </div>
 
-          {/* Dark Vignette Behind Hero Text & Navbar */}
-          <div className="absolute left-[-347px] top-[-488px] h-[1048px] w-[1208px] bg-black blur-[142.5px]" />
+          {/* Lightweight CSS Gradients replacing heavy GPU blur filters */}
+          <div
+            className="absolute left-[-347px] top-[-488px] h-[1048px] w-[1208px]"
+            style={{
+              background:
+                "radial-gradient(closest-side, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.65) 55%, transparent 100%)",
+            }}
+          />
 
-          {/* Soft Brand Blue Atmospheric Blurs */}
-          <div className="absolute left-[-261px] top-[811px] h-[2102px] w-[1982px] bg-[var(--bg-brand-lembut)] opacity-55 mix-blend-luminosity blur-[50px]" />
-          <div className="absolute left-[-261px] top-[1178px] h-[1735px] w-[1982px] bg-[var(--bg-brand-lembut)] blur-[50px]" />
-
-          {/* Subtle Dark Horizon Glow Near Map */}
-          <div className="absolute left-[-116px] top-[1374px] flex h-[95px] w-[1687px] items-center justify-center">
-            <div className="h-[95px] w-[1687px] bg-black/40 blur-[142.5px]" />
-          </div>
+          <div
+            className="absolute inset-x-[-200px] top-[760px] bottom-0"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(239,246,255,0.55) 0%, rgba(239,246,255,0.92) 35%, rgba(239,246,255,0.96) 100%)",
+            }}
+          />
         </div>
       </div>
 
