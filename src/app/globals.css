@@ -33,6 +33,16 @@
   --sla-aman-teks: #14532d;
   --sla-mendekati-bg: #fffbeb;
   --sla-mendekati-teks: #78350f;
+  --status-ditangani-bg: #ede9fe;
+  --status-ditangani-teks: #5b21b6;
+  --status-tereskalasi-bg: #ffedd5;
+  --status-tereskalasi-teks: #7c2d12;
+  --status-ditolak-bg: #fee2e2;
+  --status-ditolak-teks: #7f1d1d;
+  --status-selesai-bg: #dcfce7;
+  --status-selesai-teks: #14532d;
+  --peran-petugas: #115e59;
+  --aksi-bahaya: #991b1b;
 }
 
 @theme inline {
@@ -65,6 +75,16 @@
   --color-sla-aman-teks: var(--sla-aman-teks);
   --color-sla-mendekati-bg: var(--sla-mendekati-bg);
   --color-sla-mendekati-teks: var(--sla-mendekati-teks);
+  --color-status-ditangani-bg: var(--status-ditangani-bg);
+  --color-status-ditangani-teks: var(--status-ditangani-teks);
+  --color-status-tereskalasi-bg: var(--status-tereskalasi-bg);
+  --color-status-tereskalasi-teks: var(--status-tereskalasi-teks);
+  --color-status-ditolak-bg: var(--status-ditolak-bg);
+  --color-status-ditolak-teks: var(--status-ditolak-teks);
+  --color-status-selesai-bg: var(--status-selesai-bg);
+  --color-status-selesai-teks: var(--status-selesai-teks);
+  --color-peran-petugas: var(--peran-petugas);
+  --color-aksi-bahaya: var(--aksi-bahaya);
 
   --radius-sudut-sm: 6px;
   --radius-sudut-md: 10px;
@@ -73,6 +93,8 @@
   /* Elevasi/1 Kartu */
   --shadow-kartu: 0px 1px 2px 0px rgba(15, 23, 41, 0.04),
     0px 1px 3px 0px rgba(15, 23, 41, 0.06);
+  /* Elevasi/2 Melayang */
+  --shadow-melayang: 0px 8px 24px 0px rgba(15, 23, 41, 0.12);
 }
 
 body {
