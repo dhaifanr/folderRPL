@@ -5,6 +5,8 @@ import Link from "next/link";
 import HeaderWarga from "@/components/HeaderWarga";
 import Tombol from "@/components/Tombol";
 import PetaSebaran from "@/components/PetaSebaran";
+import ModalPopUp, { TipePopUp } from "@/components/ModalPopUp";
+import KartuPenilaian from "@/components/KartuPenilaian";
 
 export type PeriodeItem = {
   periode: string;
@@ -27,12 +29,19 @@ export type KonfirmasiProps = {
   idLaporan: string;
   kodeLaporan: string;
   judulLaporan: string;
+  deskripsiLaporan?: string;
   kategori: string;
   lokasi: string;
   tanggalLapor: string;
+  tenggatTeks?: string;
+  pelaporNama?: string;
   slaTeks: string;
   lat: number;
   lng: number;
+  fotoBukti?: string | null;
+  initialStatus?: string;
+  initialRating?: number | null;
+  initialUlasan?: string | null;
   initialPeriodeList?: PeriodeItem[];
   initialRiwayatList?: RiwayatItem[];
 };
@@ -43,37 +52,36 @@ export default function KonfirmasiLaporanClient({
   idLaporan,
   kodeLaporan,
   judulLaporan,
+  deskripsiLaporan,
   kategori,
   lokasi,
   tanggalLapor,
+  tenggatTeks = "-",
+  pelaporNama = "Disembunyikan dari publik",
   slaTeks,
   lat,
   lng,
-  initialPeriodeList = [],
+  fotoBukti = null,
+  initialStatus = "Menunggu Konfirmasi",
+  initialRating = null,
+  initialUlasan = null,
   initialRiwayatList = [],
 }: KonfirmasiProps) {
-  // State konfirmasi
   const [alasanTidakSesuai, setAlasanTidakSesuai] = useState("");
-  const [statusLaporan, setStatusLaporan] = useState<
-    "Menunggu Konfirmasi" | "Selesai" | "Diproses"
-  >("Menunggu Konfirmasi");
+  const [statusLaporan, setStatusLaporan] = useState<string>(initialStatus);
   const [loadingAksi, setLoadingAksi] = useState(false);
-  const [pesanFeedback, setPesanFeedback] = useState<{
-    tipe: "sukses" | "error";
-    teks: string;
-  } | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [popUpAktif, setPopUpAktif] = useState<TipePopUp | null>(null);
 
-  const [periodeList] = useState<PeriodeItem[]>(initialPeriodeList);
   const [riwayatList, setRiwayatList] = useState<RiwayatItem[]>(initialRiwayatList);
 
   async function handleAksiKonfirmasi(tindakan: "setuju" | "tolak") {
-    setPesanFeedback(null);
+    setErrorMsg(null);
 
     if (tindakan === "tolak" && !alasanTidakSesuai.trim()) {
-      setPesanFeedback({
-        tipe: "error",
-        teks: "Harap isi alasan penolakan pada kotak di bawah jika memilih Tidak Sesuai.",
-      });
+      setErrorMsg(
+        "Harap isi alasan ketidaksesuaian pada kotak di bawah sebelum mengembalikan ke petugas."
+      );
       return;
     }
 
@@ -97,19 +105,17 @@ export default function KonfirmasiLaporanClient({
         throw new Error(data.message || "Gagal memproses konfirmasi laporan.");
       }
 
+      const wktSekarang = new Date().toLocaleString("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+
       if (tindakan === "setuju") {
         setStatusLaporan("Selesai");
-        setPesanFeedback({
-          tipe: "sukses",
-          teks: "Hasil penanganan telah disetujui. Laporan kini berstatus Selesai.",
-        });
-        const wktSekarang = new Date().toLocaleString("id-ID", {
-          day: "numeric",
-          month: "short",
-          year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-        });
+        setPopUpAktif("hasil_sesuai");
         setRiwayatList((prev) => [
           {
             status: "Selesai",
@@ -121,17 +127,7 @@ export default function KonfirmasiLaporanClient({
         ]);
       } else {
         setStatusLaporan("Diproses");
-        setPesanFeedback({
-          tipe: "sukses",
-          teks: "Laporan dikembalikan ke petugas untuk perbaikan.",
-        });
-        const wktSekarang = new Date().toLocaleString("id-ID", {
-          day: "numeric",
-          month: "short",
-          year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-        });
+        setPopUpAktif("hasil_tidak_sesuai");
         setRiwayatList((prev) => [
           {
             status: "Diproses (Perbaikan)",
@@ -143,10 +139,7 @@ export default function KonfirmasiLaporanClient({
         ]);
       }
     } catch (err: any) {
-      setPesanFeedback({
-        tipe: "error",
-        teks: err.message || "Terjadi kesalahan saat memproses permintaan.",
-      });
+      setErrorMsg(err.message || "Terjadi kesalahan saat memproses permintaan.");
     } finally {
       setLoadingAksi(false);
     }
@@ -173,6 +166,16 @@ export default function KonfirmasiLaporanClient({
         nama={namaPengguna}
         peran={peranPengguna}
       />
+
+      {/* Pop-up 2.3 · Hasil sesuai (129:6310) & Hasil tidak sesuai (129:6329) */}
+      {popUpAktif && (
+        <ModalPopUp
+          terbuka={Boolean(popUpAktif)}
+          tipe={popUpAktif}
+          onTutup={() => setPopUpAktif(null)}
+          onKonfirmasiUtama={() => setPopUpAktif(null)}
+        />
+      )}
 
       <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-[24px] px-6 pb-[48px] pt-[32px] lg:px-[80px]">
         {/* Breadcrumb Navigasi */}
@@ -205,23 +208,25 @@ export default function KonfirmasiLaporanClient({
                   ? "bg-purple-100 text-purple-800"
                   : statusLaporan === "Selesai"
                   ? "bg-emerald-100 text-emerald-800"
+                  : statusLaporan === "Tereskalasi"
+                  ? "bg-orange-100 text-orange-900"
+                  : statusLaporan === "Menunggu Verifikasi"
+                  ? "bg-amber-100 text-amber-900"
                   : "bg-blue-100 text-blue-800"
               }`}
             >
               {statusLaporan}
             </span>
 
-            {statusLaporan === "Menunggu Konfirmasi" && (
-              <span className="inline-flex items-center gap-[4px] rounded-[6px] bg-[var(--sla-aman-bg)] px-[8px] py-[4px] text-[14px] font-semibold leading-[20px] text-[var(--sla-aman-teks)]">
-                <img
-                  alt=""
-                  aria-hidden="true"
-                  src="/assets/icon-clock-green.svg"
-                  className="size-[16px] shrink-0"
-                />
-                {slaTeks}
-              </span>
-            )}
+            <span className="inline-flex items-center gap-[4px] rounded-[6px] bg-[var(--sla-aman-bg)] px-[8px] py-[4px] text-[14px] font-semibold leading-[20px] text-[var(--sla-aman-teks)]">
+              <img
+                alt=""
+                aria-hidden="true"
+                src="/assets/icon-clock-green.svg"
+                className="size-[16px] shrink-0"
+              />
+              {statusLaporan === "Selesai" ? "Selesai" : slaTeks}
+            </span>
           </div>
 
           <p className="text-[14px] font-normal leading-[20px] text-[var(--teks-sekunder)]">
@@ -229,20 +234,17 @@ export default function KonfirmasiLaporanClient({
           </p>
         </section>
 
-        {/* Alert Feedback */}
-        {pesanFeedback && (
+        {/* Alert Error */}
+        {errorMsg && (
           <div
             role="alert"
-            className={`flex w-full items-center justify-between rounded-[10px] p-[16px] text-[15px] font-medium ${
-              pesanFeedback.tipe === "sukses"
-                ? "border border-emerald-300 bg-emerald-50 text-emerald-900"
-                : "border border-red-300 bg-red-50 text-red-900"
-            }`}
+            className="flex w-full items-center justify-between rounded-[10px] border border-red-300 bg-red-50 p-[16px] text-[15px] font-medium text-red-900"
           >
-            <span>{pesanFeedback.teks}</span>
+            <span>{errorMsg}</span>
             <button
-              onClick={() => setPesanFeedback(null)}
-              className="font-bold underline ml-4 hover:opacity-80"
+              type="button"
+              onClick={() => setErrorMsg(null)}
+              className="ml-4 font-bold underline hover:opacity-80"
             >
               Tutup
             </button>
@@ -251,30 +253,40 @@ export default function KonfirmasiLaporanClient({
 
         {/* Layout Utama 2 Kolom */}
         <div className="flex w-full flex-col items-start gap-[24px] lg:flex-row">
-          {/* Kolom Kiri: Bukti Foto, Lokasi Peta, Periode SLA, Riwayat */}
-          <div className="flex flex-1 flex-col gap-[24px] w-full">
+          {/* Kolom Kiri: Foto, Deskripsi, Lokasi Peta, Riwayat */}
+          <div className="flex w-full flex-1 flex-col gap-[24px]">
             {/* Kartu Bukti Foto */}
             <section className="flex w-full flex-col gap-[16px] rounded-[12px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] p-[24px] shadow-sm">
               <h2 className="text-[18px] font-semibold leading-[26px] text-[var(--teks-utama)]">
-                Bukti penanganan
+                Foto bukti laporan &amp; penanganan
               </h2>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-[16px]">
+              <div className="grid grid-cols-1 gap-[16px] sm:grid-cols-2">
                 {/* Foto Awal */}
                 <div className="flex flex-col gap-2">
                   <span className="text-[14px] font-semibold text-[var(--teks-sekunder)]">
                     Foto Awal Pelapor
                   </span>
-                  <div className="flex h-[180px] w-full flex-col items-center justify-center gap-2 rounded-[10px] bg-slate-100 border border-slate-200">
-                    <img
-                      alt=""
-                      src="/assets/ikon-gambar.svg"
-                      className="size-8 opacity-60"
-                    />
-                    <span className="text-[13px] text-slate-500">
-                      Foto saat laporan dikirim
-                    </span>
-                  </div>
+                  {fotoBukti ? (
+                    <div className="relative h-[180px] w-full overflow-hidden rounded-[10px] border border-slate-200 bg-slate-100">
+                      <img
+                        alt="Foto awal laporan"
+                        src={fotoBukti}
+                        className="size-full object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div className="flex h-[180px] w-full flex-col items-center justify-center gap-2 rounded-[10px] border border-slate-200 bg-slate-100">
+                      <img
+                        alt=""
+                        src="/assets/ikon-gambar.svg"
+                        className="size-8 opacity-60"
+                      />
+                      <span className="text-[13px] text-slate-500">
+                        Foto saat laporan dikirim
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 {/* Foto Hasil Penanganan */}
@@ -282,27 +294,45 @@ export default function KonfirmasiLaporanClient({
                   <span className="text-[14px] font-semibold text-[var(--brand-500)]">
                     Foto Hasil Tindak Lanjut Petugas
                   </span>
-                  <div className="flex h-[180px] w-full flex-col items-center justify-center gap-2 rounded-[10px] bg-emerald-50/60 border border-emerald-200">
+                  <div className="flex h-[180px] w-full flex-col items-center justify-center gap-2 rounded-[10px] border border-emerald-200 bg-emerald-50/60">
                     <img
                       alt=""
                       src="/assets/ikon-gambar.svg"
                       className="size-8 opacity-80"
                     />
                     <span className="text-[13px] font-medium text-emerald-800">
-                      Telah ditangani oleh Petugas
+                      Dokumentasi tindak lanjut lapangan
                     </span>
                   </div>
                 </div>
               </div>
             </section>
 
+            {/* Deskripsi Laporan */}
+            {deskripsiLaporan && (
+              <section className="flex w-full flex-col gap-[12px] rounded-[12px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] p-[24px] shadow-sm">
+                <h2 className="text-[18px] font-semibold leading-[26px] text-[var(--teks-utama)]">
+                  Deskripsi
+                </h2>
+                <p className="whitespace-pre-line text-[16px] font-normal leading-[24px] text-[var(--teks-sekunder)]">
+                  {deskripsiLaporan}
+                </p>
+              </section>
+            )}
+
             {/* Peta Lokasi */}
             <section className="flex w-full flex-col gap-[16px] rounded-[12px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] p-[24px] shadow-sm">
-              <h2 className="text-[18px] font-semibold leading-[26px] text-[var(--teks-utama)]">
-                Lokasi penanganan
-              </h2>
+              <div className="flex items-center justify-between">
+                <h2 className="text-[18px] font-semibold leading-[26px] text-[var(--teks-utama)]">
+                  Lokasi kejadian
+                </h2>
+                <span className="text-xs text-[var(--teks-sekunder)]">
+                  Koordinat: {Number(lat).toFixed(5)}, {Number(lng).toFixed(5)}
+                </span>
+              </div>
               <PetaSebaran
                 titikList={titikMap}
+                selectedId={idLaporan}
                 center={[lat, lng]}
                 zoom={16}
                 className="h-[280px] w-full"
@@ -315,18 +345,20 @@ export default function KonfirmasiLaporanClient({
                 Riwayat status penanganan
               </h2>
 
-              <div className="mt-4 flex flex-col w-full">
+              <div className="mt-4 flex w-full flex-col">
                 {riwayatList.length === 0 ? (
-                  <p className="text-[14px] text-slate-500 py-4">Belum ada catatan riwayat status.</p>
+                  <p className="py-4 text-[14px] text-slate-500">
+                    Belum ada catatan riwayat status.
+                  </p>
                 ) : (
                   riwayatList.map((item, index) => {
                     const isLast = index === riwayatList.length - 1;
                     return (
                       <div
                         key={`${item.status}-${index}`}
-                        className="flex gap-[12px] items-start w-full"
+                        className="flex w-full items-start gap-[12px]"
                       >
-                        <div className="flex flex-col items-center pt-[6px] shrink-0">
+                        <div className="flex shrink-0 flex-col items-center pt-[6px]">
                           <img
                             alt=""
                             src={
@@ -337,11 +369,15 @@ export default function KonfirmasiLaporanClient({
                             className="size-[14px] shrink-0"
                           />
                           {!isLast && (
-                            <div className="w-[2px] min-h-[48px] flex-1 bg-[var(--garis-tegas)] my-[4px]" />
+                            <div className="my-[4px] min-h-[48px] w-[2px] flex-1 bg-[var(--garis-tegas)]" />
                           )}
                         </div>
 
-                        <div className={`flex flex-1 flex-col gap-[2px] ${!isLast ? "pb-[20px]" : "pb-0"}`}>
+                        <div
+                          className={`flex flex-1 flex-col gap-[2px] ${
+                            !isLast ? "pb-[20px]" : "pb-0"
+                          }`}
+                        >
                           <p
                             className={`text-[16px] font-semibold leading-[24px] ${
                               item.aktif
@@ -355,7 +391,7 @@ export default function KonfirmasiLaporanClient({
                             {item.waktu}
                           </p>
                           {item.catatan && (
-                            <p className="text-[16px] font-normal leading-[24px] text-[var(--teks-utama)] mt-1">
+                            <p className="mt-1 text-[16px] font-normal leading-[24px] text-[var(--teks-utama)]">
                               {item.catatan}
                             </p>
                           )}
@@ -368,9 +404,15 @@ export default function KonfirmasiLaporanClient({
             </section>
           </div>
 
-          {/* Kolom Kanan: Kotak Aksi Konfirmasi */}
-          <aside className="flex w-full flex-col gap-[16px] lg:w-[400px] shrink-0">
-            {statusLaporan === "Menunggu Konfirmasi" ? (
+          {/* Kolom Kanan: Konfirmasi Hasil (Story 2.3) & Penilaian Layanan (Story 2.4) + Info Laporan */}
+          <aside className="flex w-full shrink-0 flex-col gap-[16px] lg:w-[400px]">
+            {statusLaporan === "Selesai" ? (
+              <KartuPenilaian
+                idLaporan={idLaporan}
+                initialRating={initialRating}
+                initialUlasan={initialUlasan}
+              />
+            ) : (
               <div className="flex w-full flex-col gap-[16px] rounded-[12px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] p-[24px] shadow-sm">
                 <h2 className="text-[20px] font-bold leading-[28px] text-[var(--teks-utama)]">
                   Konfirmasi hasil penanganan
@@ -384,53 +426,77 @@ export default function KonfirmasiLaporanClient({
                     onClick={() => handleAksiKonfirmasi("setuju")}
                     disabled={loadingAksi}
                     varian="utama"
-                    className="w-full justify-center h-12 text-[16px] bg-emerald-600 hover:bg-emerald-700"
+                    className="h-11 w-full justify-center text-[15px]"
                   >
-                    {loadingAksi ? "Memproses..." : "Sesuai, Selesaikan Laporan"}
+                    {loadingAksi ? "Memproses..." : "Ya, hasil sesuai"}
                   </Tombol>
 
-                  <div className="flex flex-col gap-2 pt-2">
+                  <div className="flex flex-col gap-2 border-t border-[var(--garis-default)] pt-4">
                     <label
                       htmlFor="alasan-tolak"
                       className="text-[14px] font-semibold text-[var(--teks-utama)]"
                     >
-                      Jika belum selesai, tulis alasannya:
+                      Jika tidak sesuai, jelaskan alasannya
                     </label>
                     <textarea
                       id="alasan-tolak"
                       rows={3}
                       value={alasanTidakSesuai}
                       onChange={(e) => setAlasanTidakSesuai(e.target.value)}
-                      placeholder="Contoh: Aspal masih berlubang di sisi kanan..."
-                      className="w-full rounded-[10px] border border-[var(--garis-tegas)] p-3 text-[14px] focus:border-[var(--brand-500)] focus:outline-none"
+                      placeholder="Contoh: Lubang masih belum tertutup rata dan membahayakan pengendara..."
+                      className="w-full rounded-[10px] border border-[var(--garis-tegas)] bg-white p-3 text-[14px] text-[var(--teks-utama)] focus:border-[var(--brand-500)] focus:outline-none"
                     />
                     <Tombol
                       onClick={() => handleAksiKonfirmasi("tolak")}
                       disabled={loadingAksi}
-                      varian="bahaya"
-                      className="w-full justify-center h-11 text-[15px]"
+                      varian="sekunder"
+                      className="h-11 w-full justify-center text-[15px]"
                     >
-                      {loadingAksi ? "Memproses..." : "Tidak Sesuai, Minta Perbaikan"}
+                      {loadingAksi
+                        ? "Memproses..."
+                        : "Tidak sesuai — kembalikan ke petugas"}
                     </Tombol>
                   </div>
                 </div>
               </div>
-            ) : (
-              <div className="flex w-full flex-col gap-[12px] rounded-[12px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] p-[24px] shadow-sm">
-                <h2 className="text-[18px] font-bold leading-[26px] text-[var(--teks-utama)]">
-                  Status Laporan: {statusLaporan}
-                </h2>
-                <p className="text-[14px] text-[var(--teks-sekunder)]">
-                  Laporan telah Anda respons. Anda dapat memantau kembali riwayat penanganan di halaman Laporan Saya.
-                </p>
-                <Link
-                  href="/laporanSaya"
-                  className="mt-2 inline-flex h-11 items-center justify-center rounded-[8px] bg-[var(--brand-500)] px-4 text-[14px] font-semibold text-white hover:bg-blue-600"
-                >
-                  Kembali ke Laporan Saya
-                </Link>
-              </div>
             )}
+
+            {/* Info Laporan */}
+            <div className="flex w-full flex-col gap-[12px] rounded-[12px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] p-[24px] shadow-sm">
+              <h2 className="text-[18px] font-semibold leading-[26px] text-[var(--teks-utama)]">
+                Info laporan
+              </h2>
+
+              <div className="flex items-center justify-between border-b border-[var(--garis-default)] py-1 text-[14px] leading-[20px]">
+                <span className="text-[var(--teks-sekunder)]">Tenggat</span>
+                <span className="font-semibold text-[var(--teks-utama)]">
+                  {tenggatTeks}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between border-b border-[var(--garis-default)] py-1 text-[14px] leading-[20px]">
+                <span className="text-[var(--teks-sekunder)]">Kategori</span>
+                <span className="font-semibold text-[var(--teks-utama)]">
+                  {kategori}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between border-b border-[var(--garis-default)] py-1 text-[14px] leading-[20px]">
+                <span className="text-[var(--teks-sekunder)]">Wilayah</span>
+                <span className="font-semibold text-[var(--teks-utama)]">
+                  {lokasi}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between py-1 text-[14px] leading-[20px]">
+                <span className="text-[var(--teks-sekunder)]">
+                  Identitas pelapor
+                </span>
+                <span className="font-semibold text-[var(--teks-utama)]">
+                  {pelaporNama}
+                </span>
+              </div>
+            </div>
           </aside>
         </div>
       </main>

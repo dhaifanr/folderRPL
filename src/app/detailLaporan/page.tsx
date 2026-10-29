@@ -77,13 +77,14 @@ export default async function DetailLaporanPage({ searchParams }: DetailLaporanP
     );
   }
 
-  // Tarik data relasi: Kategori, Wilayah, Pengguna, Riwayat Status, Lampiran Foto
+  // Tarik data relasi: Kategori, Wilayah, Pengguna, Riwayat Status, Lampiran Foto, Penilaian
   const [
     { data: katData },
     { data: wilData },
     { data: pelaporData },
     { data: riwayatData },
     { data: lampiranData },
+    { data: penilaianData },
   ] = await Promise.all([
     supabase
       .from("kategori_laporan")
@@ -109,6 +110,11 @@ export default async function DetailLaporanPage({ searchParams }: DetailLaporanP
       .from("lampiran_laporan")
       .select("*")
       .eq("id_laporan", laporanData.id_laporan),
+    supabase
+      .from("penilaian_kepuasan")
+      .select("rating, ulasan")
+      .eq("id_laporan", laporanData.id_laporan)
+      .maybeSingle(),
   ]);
 
   const kodeLaporan = `#TDA-${String(laporanData.id_laporan).padStart(4, "0")}`;
@@ -203,8 +209,12 @@ export default async function DetailLaporanPage({ searchParams }: DetailLaporanP
   // Foto Lampiran
   const fotoBukti = lampiranData?.[0]?.path_berkas || null;
 
-  // Jika laporan berstatus "ditangani" (menunggu konfirmasi warga)
-  if (laporanData.status === "ditangani") {
+  // Jika pengguna login sebagai warga atau laporan berstatus "ditangani" / "selesai", tampilkan antarmuka interaktif konfirmasi & penilaian
+  if (
+    idSesiPengguna !== null ||
+    laporanData.status === "ditangani" ||
+    laporanData.status === "selesai"
+  ) {
     return (
       <KonfirmasiLaporanClient
         namaPengguna={namaPengguna}
@@ -212,12 +222,19 @@ export default async function DetailLaporanPage({ searchParams }: DetailLaporanP
         idLaporan={String(laporanData.id_laporan)}
         kodeLaporan={kodeLaporan}
         judulLaporan={laporanData.judul}
+        deskripsiLaporan={laporanData.deskripsi}
         kategori={kategoriNama}
-        lokasi={`${laporanData.alamat_deskriptif || ""}, ${wilayahNama}`}
+        lokasi={`${laporanData.alamat_deskriptif || wilayahNama}`}
         tanggalLapor={tanggalLapor}
+        tenggatTeks={tenggatTeks}
+        pelaporNama={pelaporNama}
         slaTeks={slaTeks}
         lat={Number(laporanData.latitude) || -6.9328}
         lng={Number(laporanData.longitude) || 107.7745}
+        fotoBukti={fotoBukti}
+        initialStatus={statusLabel}
+        initialRating={penilaianData?.rating || null}
+        initialUlasan={penilaianData?.ulasan || null}
         initialRiwayatList={riwayat}
       />
     );

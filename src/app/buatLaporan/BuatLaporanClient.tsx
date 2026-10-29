@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import HeaderWarga from "@/components/HeaderWarga";
 import Tombol from "@/components/Tombol";
 import PetaPicker from "@/components/PetaPicker";
+import ModalPopUp from "@/components/ModalPopUp";
 
 export type KategoriTree = Record<
   string,
@@ -168,46 +169,21 @@ export default function BuatLaporanClient({
         peran={peranPengguna}
       />
 
-      {/* Modal Dialog Sukses Mengirim Laporan */}
-      {suksesKode && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="flex w-full max-w-[480px] flex-col items-center gap-4 rounded-xl border border-[var(--garis-default)] bg-[var(--bg-permukaan)] p-8 text-center shadow-2xl">
-            <div className="flex size-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-              <svg className="size-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
-              </svg>
-            </div>
-            <h2 className="text-2xl font-bold text-[var(--teks-utama)]">
-              Laporan Berhasil Dikirim!
-            </h2>
-            <p className="text-base text-[var(--teks-sekunder)]">
-              Laporan Anda telah tercatat dengan kode:
-            </p>
-            <span className="rounded-lg bg-blue-50 px-4 py-2 text-xl font-bold text-[var(--brand-500)] border border-blue-200">
-              {suksesKode}
-            </span>
-            <p className="text-sm text-[var(--teks-sekunder)]">
-              Koordinator kecamatan akan segera memverifikasi laporan Anda dalam batas waktu SLA.
-            </p>
-            <div className="mt-4 flex w-full flex-col gap-2 sm:flex-row">
-              <Tombol
-                href="/laporanSaya"
-                varian="sekunder"
-                className="w-full justify-center"
-              >
-                Lihat di Laporan Saya
-              </Tombol>
-              <Tombol
-                href={suksesId ? `/detailLaporan?id=${suksesId}` : "/detailLaporan"}
-                varian="utama"
-                className="w-full justify-center"
-              >
-                Buka Detail Laporan
-              </Tombol>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Pop-up 2.2 · Laporan terkirim (Figma node 126:6433) */}
+      <ModalPopUp
+        terbuka={Boolean(suksesKode)}
+        tipe="laporan_terkirim"
+        onTutup={() => {
+          setSuksesKode(null);
+          router.push("/laporanSaya");
+          router.refresh();
+        }}
+        onKonfirmasiUtama={() => {
+          setSuksesKode(null);
+          router.push("/laporanSaya");
+          router.refresh();
+        }}
+      />
 
       {/* Konten Halaman Buat Laporan (node 71:4267) */}
       <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-[24px] px-6 pb-[48px] pt-[32px] lg:px-[80px]">

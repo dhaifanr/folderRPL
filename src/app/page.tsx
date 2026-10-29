@@ -90,7 +90,8 @@ export default async function HomePage({
     wilMap[w.id_wilayah] = w.nama_wilayah;
   });
 
-  const titikList: TitikLaporan[] = laporans.map((r) => {
+  // Sistem Stack (LIFO): Hanya ambil 5 laporan paling baru untuk peta di Beranda
+  const titikList: TitikLaporan[] = laporans.slice(0, 5).map((r) => {
     const kode = `#TDA-${String(r.id_laporan).padStart(4, "0")}`;
     let statusLabel = "Menunggu Verifikasi";
     if (r.status === "diproses") statusLabel = "Diproses";
@@ -319,7 +320,13 @@ export default async function HomePage({
           </h2>
 
           <div className="w-full">
-            <PetaSebaran titikList={titikList} className="h-[420px] w-full" zoom={13} />
+            <PetaSebaran
+              titikList={titikList}
+              maxTitik={5}
+              autoSync={true}
+              className="h-[420px] w-full"
+              zoom={13}
+            />
           </div>
         </section>
       </main>

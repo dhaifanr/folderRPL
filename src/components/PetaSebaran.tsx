@@ -24,6 +24,8 @@ type Props = {
   className?: string;
   center?: [number, number];
   zoom?: number;
+  maxTitik?: number;
+  autoSync?: boolean;
 };
 
 export default function PetaSebaran({
@@ -33,11 +35,15 @@ export default function PetaSebaran({
   className = "h-[520px] w-full",
   center = [-6.9328, 107.7745], // Pusat default Kabupaten Sumedang / Jatinangor
   zoom = 14,
+  maxTitik,
+  autoSync = false,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
   const markersLayerRef = useRef<any>(null);
-  const [internalTitik, setInternalTitik] = useState<TitikLaporan[]>(titikList);
+  const [internalTitik, setInternalTitik] = useState<TitikLaporan[]>(
+    maxTitik ? titikList.slice(0, maxTitik) : titikList
+  );
   const [isLoaded, setIsLoaded] = useState(false);
 
   const centerLat = center[0];
@@ -45,13 +51,12 @@ export default function PetaSebaran({
 
   // Selaraskan state internal bila prop titikList berubah
   useEffect(() => {
-    if (titikList && titikList.length > 0) {
-      setInternalTitik(titikList);
-    }
-  }, [titikList]);
+    setInternalTitik(maxTitik ? titikList.slice(0, maxTitik) : titikList);
+  }, [titikList, maxTitik]);
 
-  // Fallback client-side fetch agar peta selalu mendapatkan laporan riil dari database
+  // Sinkronisasi client-side bila autoSync aktif (misal di Beranda)
   useEffect(() => {
+    if (!autoSync) return;
     let aktif = true;
 
     async function muatLaporanTerbaru() {
@@ -59,7 +64,7 @@ export default function PetaSebaran({
         const res = await fetch("/api/laporan");
         if (!res.ok) return;
         const resJson = await res.json();
-        if (aktif && resJson.success && Array.isArray(resJson.data) && resJson.data.length > 0) {
+        if (aktif && resJson.success && Array.isArray(resJson.data)) {
           const titikApi: TitikLaporan[] = resJson.data.map((r: any) => ({
             id: String(r.id),
             kode: r.kode,
@@ -74,26 +79,19 @@ export default function PetaSebaran({
             alamat: r.alamat || r.kecamatan,
           }));
 
-          setInternalTitik((prev) => {
-            // Jika props kosong atau data API lebih baru, gunakan data API
-            if (prev.length === 0 || titikApi.length >= prev.length) {
-              return titikApi;
-            }
-            return prev;
-          });
+          setInternalTitik(maxTitik ? titikApi.slice(0, maxTitik) : titikApi);
         }
       } catch {
         // Biarkan data yang sudah ada
       }
     }
 
-    // Selalu fetch saat mount untuk sinkronisasi instan
     muatLaporanTerbaru();
 
     return () => {
       aktif = false;
     };
-  }, []);
+  }, [autoSync, maxTitik]);
 
   // Inisialisasi Peta Leaflet
   useEffect(() => {
