@@ -155,6 +155,8 @@ export async function POST(request) {
 
 export async function GET(request) {
   try {
+    const url = new URL(request.url);
+    const hanyaSaya = url.searchParams.get("saya") === "true";
     const sessionCookie = request.cookies.get("tada_session");
     let idPelapor = null;
 
@@ -173,8 +175,8 @@ export async function GET(request) {
       .select("*")
       .order("id_laporan", { ascending: false });
 
-    // Jika pengguna login, ambil laporan murni miliknya
-    if (idPelapor) {
+    // HANYA filter pelapor jika diminta secara spesifik oleh halaman laporanSaya (?saya=true)
+    if (hanyaSaya && idPelapor) {
       query = query.eq("id_pelapor", idPelapor);
     }
 

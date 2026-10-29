@@ -77,6 +77,7 @@ export default function BuatLaporanClient({
   const [memproses, setMemproses] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [suksesKode, setSuksesKode] = useState<string | null>(null);
+  const [suksesId, setSuksesId] = useState<string | number | null>(null);
 
   // Subkategori aktif & SLA yang berlaku
   const subkategoriList = dataKategori[kategori]?.subkategori || [];
@@ -150,6 +151,7 @@ export default function BuatLaporanClient({
       }
 
       setSuksesKode(data.kode || "#TDA-0026");
+      if (data.id) setSuksesId(data.id);
     } catch {
       setErrorMsg("Tidak dapat terhubung ke server. Periksa koneksi Anda.");
     } finally {
@@ -196,7 +198,7 @@ export default function BuatLaporanClient({
                 Lihat di Laporan Saya
               </Tombol>
               <Tombol
-                href="/detailLaporan"
+                href={suksesId ? `/detailLaporan?id=${suksesId}` : "/detailLaporan"}
                 varian="utama"
                 className="w-full justify-center"
               >

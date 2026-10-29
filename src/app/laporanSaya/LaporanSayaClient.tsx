@@ -46,7 +46,7 @@ export default function LaporanSayaClient({
     let aktif = true;
     async function muatLaporanTerbaru() {
       try {
-        const res = await fetch("/api/laporan");
+        const res = await fetch("/api/laporan?saya=true");
         if (!res.ok) return;
         const resJson = await res.json();
         if (aktif && resJson.success && Array.isArray(resJson.data)) {
