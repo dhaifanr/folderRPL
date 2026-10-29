@@ -287,7 +287,7 @@ export default function PetaSebaran({
   return (
     <div
       ref={containerRef}
-      className={`relative overflow-hidden rounded-[10px] border border-[var(--garis-default)] bg-[#ecefe7] shadow-inner ${className}`}
+      className={`relative isolate z-0 overflow-hidden rounded-[10px] border border-[var(--garis-default)] bg-[#ecefe7] shadow-inner ${className}`}
     />
   );
 }

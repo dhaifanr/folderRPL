@@ -113,227 +113,230 @@ export default async function HomePage({
   });
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-[var(--bg-halaman)]">
-      {/* Background Art & Atmospheric Layers */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="relative mx-auto h-full max-w-[1440px]">
-          {/* Masjid Agung Sumedang */}
-          <div className="absolute left-[434px] top-[7px] h-[804px] w-[1219px] opacity-95">
-            <Image
-              alt=""
-              src="/assets/masjid-agung-sumedang.png"
-              width={1219}
-              height={804}
-              priority
-              quality={75}
-              sizes="(max-width: 1024px) 100vw, 1219px"
-              className="h-[101.12%] w-[100.08%] max-w-none object-cover"
+    <div className="flex min-h-screen w-full flex-col bg-[var(--bg-halaman)]">
+      {/* BAGIAN ATAS: Header Transparan + Hero + Kartu Metrik */}
+      <div className="relative w-full overflow-hidden bg-[#0b1324]">
+        {/* Latar Belakang Gambar Hero */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="relative mx-auto h-full max-w-[1440px]">
+            {/* Menara Kujang Jatigede (Sisi Kiri Bawah Blur) */}
+            <div className="absolute bottom-0 left-0 top-[80px] w-[720px] opacity-85 blur-[18px]">
+              <Image
+                alt=""
+                src="/assets/menara-kujang-jatigede.png"
+                fill
+                quality={65}
+                sizes="720px"
+                className="object-cover object-center"
+              />
+            </div>
+
+            {/* Masjid Agung Sumedang (Sisi Kanan Tajam) */}
+            <div className="absolute inset-y-0 right-[-40px] w-[1020px] opacity-95">
+              <Image
+                alt=""
+                src="/assets/masjid-agung-sumedang.png"
+                fill
+                priority
+                quality={80}
+                sizes="(max-width: 1024px) 100vw, 1020px"
+                className="object-cover object-center"
+              />
+            </div>
+
+            {/* Gradasi Gelap Kiri ke Kanan agar Teks Hero Kontras & Rapi */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(90deg, rgba(6,11,25,0.95) 0%, rgba(6,11,25,0.88) 38%, rgba(6,11,25,0.35) 68%, rgba(6,11,25,0.12) 100%)",
+              }}
             />
           </div>
-
-          {/* Menara Kujang Jatigede Blurred Left Glow */}
-          <div className="absolute left-[-3px] top-[156px] h-[655px] w-[800px] blur-[24px]">
-            <Image
-              alt=""
-              src="/assets/menara-kujang-jatigede.png"
-              width={400}
-              height={328}
-              quality={60}
-              sizes="400px"
-              className="size-full max-w-none object-cover"
-            />
-          </div>
-
-          {/* Lower Section Background Image */}
-          <div className="absolute left-[1px] top-[811px] h-[960px] w-[1438px] opacity-50">
-            <Image
-              alt=""
-              src="/assets/bg-section-2.png"
-              width={1438}
-              height={960}
-              quality={65}
-              sizes="1438px"
-              className="size-full max-w-none object-cover"
-            />
-          </div>
-
-          {/* Lightweight CSS Gradients overlay behind hero & header */}
-          <div
-            className="absolute left-[-347px] top-[-488px] h-[1048px] w-[1208px]"
-            style={{
-              background:
-                "radial-gradient(closest-side, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.65) 55%, transparent 100%)",
-            }}
-          />
-
-          <div
-            className="absolute inset-x-[-200px] top-[760px] bottom-0"
-            style={{
-              background:
-                "linear-gradient(180deg, rgba(239,246,255,0.55) 0%, rgba(239,246,255,0.92) 35%, rgba(239,246,255,0.96) 100%)",
-            }}
-          />
         </div>
-      </div>
 
-      {/* Glassmorphic Transparent Header (node 135:6638) */}
-      <header className="relative z-20 w-full border-b border-white/15 bg-white/10 backdrop-blur-[4px]">
-        <div className="mx-auto flex h-[64px] max-w-[1440px] items-center justify-between px-6 lg:px-[80px]">
-          <div className="flex h-full items-center gap-[40px]">
-            <Link
-              href="/"
-              className="flex items-baseline gap-[8px] whitespace-nowrap"
-            >
-              <span className="text-[20px] font-bold leading-[28px] text-[var(--brand-500)]">
-                Tada!
-              </span>
-              <span className="text-[14px] font-normal leading-[20px] text-[var(--teks-di-brand)]">
-                Tanggap Sumedang
-              </span>
-            </Link>
-
-            <nav
-              className="flex h-full items-center gap-[8px]"
-              aria-label="Menu Utama"
-            >
+        {/* Glassmorphic Header — Sejajar penuh dengan Peta & Statistik (max-w-[1440px] px-6 lg:px-[80px]) */}
+        <header className="relative z-20 w-full border-b border-white/20 bg-white/10 backdrop-blur-[4px]">
+          <div className="mx-auto flex h-[64px] w-full max-w-[1440px] items-center justify-between px-6 lg:px-[80px]">
+            <div className="flex h-full items-center gap-[40px]">
               <Link
                 href="/"
-                aria-current="page"
-                className="flex h-full items-center border-b-[3px] border-[var(--brand-500)] px-[12px] text-[16px] font-semibold leading-[24px] text-[var(--brand-500)]"
+                className="flex items-baseline gap-[8px] whitespace-nowrap"
               >
-                Beranda
+                <span className="text-[20px] font-bold leading-[28px] text-[var(--brand-500)]">
+                  Tada!
+                </span>
+                <span className="text-[14px] font-normal leading-[20px] text-white">
+                  Tanggap Sumedang
+                </span>
+              </Link>
+
+              <nav
+                className="flex h-full items-center gap-[8px]"
+                aria-label="Menu Utama"
+              >
+                <Link
+                  href="/"
+                  aria-current="page"
+                  className="flex h-full items-center border-b-[3px] border-[var(--brand-500)] px-[12px] text-[16px] font-semibold leading-[24px] text-[var(--brand-500)]"
+                >
+                  Beranda
+                </Link>
+                <Link
+                  href="/petaLaporan"
+                  className="flex h-full items-center px-[12px] text-[16px] font-medium leading-[24px] text-white transition-colors hover:text-[var(--brand-500)]"
+                >
+                  Peta &amp; Statistik
+                </Link>
+              </nav>
+            </div>
+
+            <div className="flex items-center gap-[8px]">
+              <Link
+                href="/login"
+                className="flex h-[40px] items-center justify-center rounded-[10px] border border-[var(--garis-tegas)] bg-[var(--bg-permukaan)] px-[16px] text-[16px] font-semibold leading-[24px] text-[var(--teks-utama)] transition-colors hover:bg-[var(--bg-lembut)]"
+              >
+                Masuk
               </Link>
               <Link
-                href="/petaLaporan"
-                className="flex h-full items-center px-[12px] text-[16px] font-medium leading-[24px] text-[var(--teks-di-brand)] transition-colors hover:text-[var(--brand-500)]"
+                href="/register"
+                className="flex h-[40px] items-center justify-center rounded-[10px] bg-[var(--brand-500)] px-[16px] text-[16px] font-semibold leading-[24px] text-white shadow-sm transition-opacity hover:opacity-90"
               >
-                Peta &amp; Statistik
-              </Link>
-            </nav>
-          </div>
-
-          <div className="flex items-center gap-[8px]">
-            <Link
-              href="/login"
-              className="flex h-[40px] items-center justify-center rounded-[10px] border border-white/30 bg-white/15 px-[16px] text-[16px] font-semibold leading-[24px] text-white backdrop-blur-[4px] transition-colors hover:bg-white/25"
-            >
-              Masuk
-            </Link>
-            <Link
-              href="/register"
-              className="flex h-[40px] items-center justify-center rounded-[10px] bg-[var(--brand-500)] px-[16px] text-[16px] font-semibold leading-[24px] text-white transition-opacity hover:opacity-90 shadow-sm"
-            >
-              Daftar
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col px-6 lg:px-[80px]">
-        {/* Hero Section */}
-        <section className="flex min-h-[440px] w-full flex-col items-center gap-[48px] py-[24px] pt-[88px] lg:flex-row">
-          <div className="flex flex-1 flex-col items-start gap-[20px]">
-            <h1 className="text-[32px] font-extrabold leading-[40px] text-[var(--teks-di-brand)]">
-              Laporkan masalah di sekitarmu, pantau sampai selesai
-            </h1>
-
-            <p className="text-[16px] font-normal leading-[24px] text-[var(--teks-di-brand)]">
-              Tada! membantu warga Kabupaten Sumedang melaporkan jalan rusak,
-              lampu jalan mati, sampah, dan drainase tersumbat. Setiap laporan
-              punya batas waktu penanganan yang bisa kamu pantau langsung dari sistem.
-            </p>
-
-            <div className="flex flex-wrap items-start gap-[12px]">
-              <Link
-                href="/buatLaporan"
-                className="flex h-[48px] items-center justify-center rounded-[10px] bg-[var(--brand-500)] px-[24px] text-[16px] font-semibold leading-[24px] text-white transition-opacity hover:opacity-90"
-              >
-                Buat laporan
-              </Link>
-              <Link
-                href="/petaLaporan"
-                className="flex h-[48px] items-center justify-center rounded-[10px] border border-[var(--garis-default)] bg-white/15 px-[24px] text-[16px] font-semibold leading-[24px] text-[var(--teks-di-brand)] backdrop-blur-[4px] transition-colors hover:bg-white/25"
-              >
-                Lihat peta laporan
+                Daftar
               </Link>
             </div>
           </div>
+        </header>
 
-          {/* Right Spacer to expose Masjid Agung Sumedang background */}
-          <div
-            className="hidden h-[320px] w-[560px] shrink-0 lg:block"
-            aria-hidden="true"
-          />
-        </section>
+        {/* Konten Hero & 4 Kartu Metrik */}
+        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col px-6 pb-[64px] pt-[72px] lg:px-[80px]">
+          <section className="flex w-full flex-col items-start justify-between gap-[48px] lg:flex-row lg:items-center">
+            <div className="flex max-w-[640px] flex-1 flex-col items-start gap-[20px]">
+              <h1 className="text-[32px] font-extrabold leading-[40px] text-white sm:text-[36px] sm:leading-[44px]">
+                Laporkan masalah di sekitarmu, pantau sampai selesai
+              </h1>
 
-        {/* Metrics Summary Dari Database */}
-        <section
-          aria-label="Ringkasan layanan dari database"
-          className="mt-[24px] grid w-full grid-cols-1 gap-[16px] sm:grid-cols-2 lg:grid-cols-4"
-        >
-          {metrics.map((metric) => (
+              <p className="text-[16px] font-normal leading-[24px] text-white/90">
+                Tada! membantu warga Kabupaten Sumedang melaporkan jalan rusak,
+                lampu jalan mati, sampah, dan drainase tersumbat. Setiap laporan
+                punya batas waktu penanganan yang bisa kamu pantau.
+              </p>
+
+              <div className="mt-1 flex flex-wrap items-center gap-[12px]">
+                <Link
+                  href="/buatLaporan"
+                  className="flex h-[48px] items-center justify-center rounded-[10px] bg-[var(--brand-500)] px-[24px] text-[16px] font-semibold leading-[24px] text-white transition-colors hover:bg-[var(--brand-600)]"
+                >
+                  Buat laporan
+                </Link>
+                <Link
+                  href="/petaLaporan"
+                  className="flex h-[48px] items-center justify-center rounded-[10px] border border-white/60 bg-black/25 px-[24px] text-[16px] font-semibold leading-[24px] text-white backdrop-blur-[4px] transition-colors hover:bg-white/20"
+                >
+                  Lihat peta laporan
+                </Link>
+              </div>
+            </div>
+
+            {/* Ruang kanan agar visual Masjid Agung Sumedang terlihat proporsional */}
             <div
-              key={metric.label}
-              className="flex flex-col items-start gap-[4px] rounded-[16px] border border-[var(--garis-default)] bg-white/85 p-[24px] shadow-sm backdrop-blur-sm"
-            >
-              <p className="text-[14px] font-normal leading-[20px] text-[var(--teks-sekunder)]">
-                {metric.label}
-              </p>
-              <p className="text-[24px] font-bold leading-[32px] text-[var(--teks-utama)]">
-                {metric.value}
-              </p>
-            </div>
-          ))}
-        </section>
+              className="hidden h-[280px] w-[520px] shrink-0 lg:block"
+              aria-hidden="true"
+            />
+          </section>
 
-        {/* How It Works */}
-        <section className="mt-[120px] flex w-full flex-col items-center gap-[40px]">
-          <h2 className="text-center text-[32px] font-extrabold leading-[40px] text-[var(--teks-utama)]">
-            Cara kerja
-          </h2>
-
-          <div className="grid w-full grid-cols-1 gap-[16px] drop-shadow-sm sm:grid-cols-2 lg:grid-cols-4">
-            {WORKFLOW_STEPS.map((step) => (
+          {/* Ringkasan Metrik Layanan */}
+          <section
+            aria-label="Ringkasan layanan dari database"
+            className="mt-[56px] grid w-full grid-cols-1 gap-[16px] sm:grid-cols-2 lg:grid-cols-4"
+          >
+            {metrics.map((metric) => (
               <div
-                key={step.title}
-                className="flex flex-col items-start gap-[8px] rounded-[12px] border border-[var(--garis-default)] bg-white/85 p-[20px] shadow-sm backdrop-blur-sm"
+                key={metric.label}
+                className="flex flex-col items-start gap-[4px] rounded-[16px] border border-white/60 bg-white/85 p-[24px] shadow-sm backdrop-blur-md"
               >
-                <h3 className="text-[18px] font-semibold leading-[26px] text-[var(--teks-utama)]">
-                  {step.title}
-                </h3>
-                <p className="text-[16px] font-normal leading-[24px] text-[var(--teks-sekunder)]">
-                  {step.description}
+                <p className="text-[14px] font-normal leading-[20px] text-[var(--teks-sekunder)]">
+                  {metric.label}
+                </p>
+                <p className="text-[24px] font-bold leading-[32px] text-[var(--teks-utama)]">
+                  {metric.value}
                 </p>
               </div>
             ))}
-          </div>
-        </section>
+          </section>
+        </div>
+      </div>
 
-        {/* Latest Reports Map Preview Real Data */}
-        <section
-          id="peta-laporan"
-          className="mb-[68px] mt-[100px] flex w-full flex-col items-center gap-[40px]"
-        >
-          <h2 className="text-center text-[32px] font-extrabold leading-[40px] text-[var(--teks-utama)]">
-            Laporan terbaru di Sumedang
-          </h2>
+      {/* BAGIAN BAWAH: Cara Kerja & Peta Laporan Terbaru */}
+      <main className="relative flex-1 overflow-hidden">
+        {/* Latar Belakang Lembut Seksi Bawah */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <Image
+            alt=""
+            src="/assets/bg-section-2.png"
+            fill
+            quality={65}
+            sizes="100vw"
+            className="object-cover object-top opacity-40"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(239,246,255,0.65) 0%, rgba(239,246,255,0.92) 45%, rgba(248,250,252,0.98) 100%)",
+            }}
+          />
+        </div>
 
-          <div className="w-full">
-            <PetaSebaran
-              titikList={titikList}
-              maxTitik={5}
-              autoSync={true}
-              className="h-[420px] w-full"
-              zoom={13}
-            />
-          </div>
-        </section>
+        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col px-6 pb-[72px] pt-[80px] lg:px-[80px]">
+          {/* Cara Kerja */}
+          <section className="flex w-full flex-col items-center gap-[36px]">
+            <h2 className="text-center text-[32px] font-extrabold leading-[40px] text-[var(--teks-utama)]">
+              Cara kerja
+            </h2>
+
+            <div className="grid w-full grid-cols-1 gap-[16px] sm:grid-cols-2 lg:grid-cols-4">
+              {WORKFLOW_STEPS.map((step) => (
+                <div
+                  key={step.title}
+                  className="flex flex-col items-start gap-[8px] rounded-[12px] border border-[var(--garis-default)] bg-white/90 p-[20px] shadow-sm backdrop-blur-sm"
+                >
+                  <h3 className="text-[18px] font-semibold leading-[26px] text-[var(--teks-utama)]">
+                    {step.title}
+                  </h3>
+                  <p className="text-[16px] font-normal leading-[24px] text-[var(--teks-sekunder)]">
+                    {step.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Peta 5 Laporan Terbaru di Sumedang */}
+          <section
+            id="peta-laporan"
+            className="mt-[88px] flex w-full flex-col items-center gap-[36px]"
+          >
+            <h2 className="text-center text-[32px] font-extrabold leading-[40px] text-[var(--teks-utama)]">
+              Laporan terbaru di Sumedang
+            </h2>
+
+            <div className="w-full">
+              <PetaSebaran
+                titikList={titikList}
+                maxTitik={5}
+                autoSync={true}
+                className="h-[400px] w-full"
+                zoom={13}
+              />
+            </div>
+          </section>
+        </div>
       </main>
 
-      {/* Footer */}
-      <footer className="relative z-10 w-full bg-[var(--bg-lembut)]">
-        <div className="mx-auto flex min-h-[68px] max-w-[1440px] flex-col items-start justify-between gap-2 px-6 py-[24px] text-[14px] font-normal leading-[20px] text-[var(--teks-samar)] sm:flex-row sm:items-center lg:px-[80px]">
+      {/* Footer — Sejajar penuh dengan Navbar & Konten (max-w-[1440px] px-6 lg:px-[80px]) */}
+      <footer className="relative z-10 w-full border-t border-[var(--garis-default)] bg-[var(--bg-lembut)]">
+        <div className="mx-auto flex min-h-[68px] w-full max-w-[1440px] flex-col items-start justify-between gap-2 px-6 py-[24px] text-[14px] font-normal leading-[20px] text-[var(--teks-samar)] sm:flex-row sm:items-center lg:px-[80px]">
           <p>Tada! Tanggap Sumedang · Proyek RPL Tim 4</p>
           <p>Tentang · Bantuan · Kebijakan privasi</p>
         </div>

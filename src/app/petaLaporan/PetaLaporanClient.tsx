@@ -133,7 +133,7 @@ export default function PetaLaporanClient({
     <div className="flex min-h-screen flex-col bg-[var(--bg-brand-lembut)]">
       {/* Header Publik Tada! */}
       <header className="w-full border-b border-[var(--garis-default)] bg-[var(--bg-permukaan)]">
-        <div className="mx-auto flex h-[64px] max-w-[1440px] items-center justify-between px-6 lg:px-[32px]">
+        <div className="mx-auto flex h-[64px] w-full max-w-[1440px] items-center justify-between px-6 lg:px-[80px]">
           <div className="flex h-full items-center gap-[40px]">
             <Link
               href="/"

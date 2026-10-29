@@ -114,7 +114,7 @@ export default function ModalPopUp({
       role="dialog"
       aria-modal="true"
       aria-labelledby="judul-modal-popup"
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[2px]"
       onClick={(e) => {
         if (e.target === e.currentTarget && !memproses) {
           onTutup();

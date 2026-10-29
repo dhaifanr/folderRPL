@@ -172,11 +172,11 @@ export default function PetaPicker({
   }
 
   return (
-    <div className="relative w-full">
+    <div className="relative isolate z-0 w-full">
       {/* Peta Kontainer */}
       <div
         ref={containerRef}
-        className={`relative overflow-hidden rounded-[10px] border border-[var(--garis-default)] bg-[#ecefe7] shadow-inner ${className}`}
+        className={`relative z-0 overflow-hidden rounded-[10px] border border-[var(--garis-default)] bg-[#ecefe7] shadow-inner ${className}`}
       />
 
       {/* Tombol GPS & Keterangan Koordinat Nyata */}

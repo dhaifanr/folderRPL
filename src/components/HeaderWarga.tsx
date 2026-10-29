@@ -46,9 +46,10 @@ export default function HeaderWarga({
         onKonfirmasiSekunder={handleKeluar}
       />
 
-      <header className="flex h-16 w-full shrink-0 items-center justify-between border-b border-[var(--garis-default)] bg-[var(--bg-permukaan)] px-6 lg:px-[32px]">
-        {/* Sisi Kiri: Logo & Navigasi Warga */}
-        <div className="flex h-full items-center gap-10">
+      <header className="w-full shrink-0 border-b border-[var(--garis-default)] bg-[var(--bg-permukaan)]">
+        <div className="mx-auto flex h-[64px] w-full max-w-[1440px] items-center justify-between px-6 lg:px-[80px]">
+          {/* Sisi Kiri: Logo & Navigasi Warga */}
+          <div className="flex h-full items-center gap-[40px]">
           <Link href="/" className="flex items-baseline gap-2 whitespace-nowrap">
             <span className="text-xl font-bold leading-7 text-[var(--brand-500)]">
               Tada!
@@ -152,6 +153,7 @@ export default function HeaderWarga({
               />
             </svg>
           </button>
+        </div>
         </div>
       </header>
     </>

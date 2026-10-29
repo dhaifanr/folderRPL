@@ -89,6 +89,11 @@ body {
   border: none !important;
 }
 
+.leaflet-container {
+  z-index: 0 !important;
+  isolation: isolate;
+}
+
 .leaflet-container img {
   max-width: none !important;
 }

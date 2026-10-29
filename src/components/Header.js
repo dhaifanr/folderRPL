@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Tombol from "./Tombol";
 
 const MENU = [
   { kunci: "beranda", label: "Beranda", href: "/" },
@@ -12,45 +11,53 @@ const MENU = [
  */
 export default function Header({ menuAktif = "beranda" }) {
   return (
-    <header className="flex h-16 w-full shrink-0 items-center justify-between border-b border-garis-default bg-bg-brand-lembut px-4 sm:px-8">
-      <div className="flex h-full items-center gap-10">
-        <Link href="/" className="flex items-baseline gap-2 whitespace-nowrap">
-          <span className="text-xl leading-7 font-bold text-teks-brand">
-            Tada!
-          </span>
-          <span className="hidden text-sm leading-5 text-teks-sekunder sm:inline">
-            Tanggap Sumedang
-          </span>
-        </Link>
+    <header className="w-full shrink-0 border-b border-[var(--garis-default)] bg-[var(--bg-permukaan)]">
+      <div className="mx-auto flex h-[64px] w-full max-w-[1440px] items-center justify-between px-6 lg:px-[80px]">
+        <div className="flex h-full items-center gap-[40px]">
+          <Link href="/" className="flex items-baseline gap-[8px] whitespace-nowrap">
+            <span className="text-[20px] font-bold leading-[28px] text-[var(--brand-500)]">
+              Tada!
+            </span>
+            <span className="text-[14px] font-normal leading-[20px] text-[var(--teks-sekunder)]">
+              Tanggap Sumedang
+            </span>
+          </Link>
 
-        <nav className="hidden h-full gap-2 md:flex">
-          {MENU.map((m) => {
-            const aktif = m.kunci === menuAktif;
-            return (
-              <Link
-                key={m.kunci}
-                href={m.href}
-                aria-current={aktif ? "page" : undefined}
-                className={`flex h-full items-center px-3 text-base leading-6 whitespace-nowrap ${
-                  aktif
-                    ? "border-b-3 border-aksi-utama font-semibold text-teks-brand"
-                    : "font-medium text-teks-sekunder hover:text-teks-utama"
-                }`}
-              >
-                {m.label}
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
+          <nav className="flex h-full items-center gap-[8px]" aria-label="Menu Utama">
+            {MENU.map((m) => {
+              const aktif = m.kunci === menuAktif;
+              return (
+                <Link
+                  key={m.kunci}
+                  href={m.href}
+                  aria-current={aktif ? "page" : undefined}
+                  className={`flex h-full items-center whitespace-nowrap px-[12px] text-[16px] leading-[24px] transition-colors ${
+                    aktif
+                      ? "border-b-[3px] border-[var(--brand-500)] font-semibold text-[var(--brand-500)]"
+                      : "font-medium text-[var(--teks-sekunder)] hover:text-[var(--brand-500)]"
+                  }`}
+                >
+                  {m.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
 
-      <div className="flex items-center gap-2">
-        <Tombol href="/login" varian="sekunder" ukuran="sm">
-          Masuk
-        </Tombol>
-        <Tombol href="/register" ukuran="sm">
-          Daftar
-        </Tombol>
+        <div className="flex items-center gap-[8px]">
+          <Link
+            href="/login"
+            className="flex h-[40px] items-center justify-center rounded-[10px] border border-[var(--garis-tegas)] bg-[var(--bg-permukaan)] px-[16px] text-[16px] font-semibold leading-[24px] text-[var(--teks-utama)] transition-colors hover:bg-[var(--bg-lembut)]"
+          >
+            Masuk
+          </Link>
+          <Link
+            href="/register"
+            className="flex h-[40px] items-center justify-center rounded-[10px] bg-[var(--brand-500)] px-[16px] text-[16px] font-semibold leading-[24px] text-white shadow-sm transition-opacity hover:opacity-90"
+          >
+            Daftar
+          </Link>
+        </div>
       </div>
     </header>
   );
