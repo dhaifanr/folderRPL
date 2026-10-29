@@ -2,12 +2,9 @@ import Image from "next/image";
 import PetaSebaran, { TitikLaporan } from "@/components/PetaSebaran";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { supabase } from "@/lib/supabase";
+import { redirect } from "next/navigation";
+import { supabase, getMasterData } from "@/lib/supabase";
 import HeaderWarga from "@/components/HeaderWarga";
-import PetaLaporanPage from "./petaLaporan/page";
-import DetailLaporanPage from "./detailLaporan/page";
-import LaporanSayaPage from "./laporanSaya/page";
-import BuatLaporanPage from "./buatLaporan/page";
 
 export const dynamic = "force-dynamic";
 
@@ -37,16 +34,16 @@ export default async function HomePage({
 }) {
   const { page } = await searchParams;
   if (page === "petaLaporan") {
-    return <PetaLaporanPage />;
+    redirect("/petaLaporan");
   }
   if (page === "detailLaporan") {
-    return <DetailLaporanPage />;
+    redirect("/detailLaporan");
   }
   if (page === "laporanSaya") {
-    return <LaporanSayaPage />;
+    redirect("/laporanSaya");
   }
   if (page === "buatLaporan") {
-    return <BuatLaporanPage />;
+    redirect("/buatLaporan");
   }
 
   // Ambil sesi pengguna yang sedang login dari cookie tada_session
@@ -71,16 +68,15 @@ export default async function HomePage({
     }
   }
 
-  // Tarik data murni dari database Supabase
-  const [{ data: laporanList }, { data: ratingList }, { data: katList }, { data: wilList }] =
+  // Tarik data murni dari database Supabase (hanya kolom yang diperlukan + cache master)
+  const [{ data: laporanList }, { data: ratingList }, { katMap, wilMap }] =
     await Promise.all([
       supabase
         .from("laporan")
-        .select("*")
+        .select("id_laporan, id_kategori, id_wilayah, judul, status, latitude, longitude, alamat_deskriptif")
         .order("id_laporan", { ascending: false }),
       supabase.from("penilaian_kepuasan").select("rating"),
-      supabase.from("kategori_laporan").select("id_kategori, nama_kategori"),
-      supabase.from("wilayah").select("id_wilayah, nama_wilayah"),
+      getMasterData(),
     ]);
 
   const laporans = laporanList || [];
@@ -103,16 +99,6 @@ export default async function HomePage({
     { label: "Tingkat penyelesaian", value: persenSelesai },
     { label: "Kepuasan warga", value: rataRating },
   ];
-
-  // Buat titik-titik peta dari laporan real
-  const katMap: Record<number, string> = {};
-  katList?.forEach((k) => {
-    katMap[k.id_kategori] = k.nama_kategori;
-  });
-  const wilMap: Record<number, string> = {};
-  wilList?.forEach((w) => {
-    wilMap[w.id_wilayah] = w.nama_wilayah;
-  });
 
   // Sistem Stack (LIFO): Hanya ambil 5 laporan paling baru untuk peta di Beranda
   const titikList: TitikLaporan[] = laporans.slice(0, 5).map((r) => {
@@ -143,14 +129,14 @@ export default async function HomePage({
         {/* Latar Belakang Gambar Hero */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="relative mx-auto h-full max-w-[1440px]">
-            {/* Menara Kujang Jatigede (Sisi Kiri Bawah Blur) */}
-            <div className="absolute bottom-0 left-0 top-[80px] w-[720px] opacity-85 blur-[18px]">
+            {/* Menara Kujang Jatigede (Sisi Kiri Bawah Blur — resolusi ringan karena diblur) */}
+            <div className="absolute bottom-0 left-0 top-[80px] w-[720px] opacity-85 blur-[14px] will-change-transform">
               <Image
                 alt=""
                 src="/assets/menara-kujang-jatigede.png"
                 fill
-                quality={65}
-                sizes="720px"
+                quality={45}
+                sizes="360px"
                 className="object-cover object-center"
               />
             </div>
@@ -162,8 +148,8 @@ export default async function HomePage({
                 src="/assets/masjid-agung-sumedang.png"
                 fill
                 priority
-                quality={80}
-                sizes="(max-width: 1024px) 100vw, 1020px"
+                quality={75}
+                sizes="(max-width: 1024px) 100vw, 960px"
                 className="object-cover object-center"
               />
             </div>

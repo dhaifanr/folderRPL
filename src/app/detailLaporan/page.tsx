@@ -4,7 +4,7 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import Tombol from "@/components/Tombol";
 import PetaSebaran, { TitikLaporan } from "@/components/PetaSebaran";
-import { supabase } from "@/lib/supabase";
+import { supabase, getMasterData } from "@/lib/supabase";
 import KonfirmasiLaporanClient, { RiwayatItem } from "./KonfirmasiLaporanClient";
 
 export const metadata: Metadata = {
@@ -77,38 +77,32 @@ export default async function DetailLaporanPage({ searchParams }: DetailLaporanP
     );
   }
 
-  // Tarik data relasi: Kategori, Wilayah, Pengguna, Riwayat Status, Lampiran Foto, Penilaian
+  // Tarik data relasi secara paralel (Kategori & Wilayah dari cache master)
   const [
-    { data: katData },
-    { data: wilData },
+    { katMap, wilMap },
     { data: pelaporData },
     { data: riwayatData },
     { data: lampiranData },
     { data: penilaianData },
   ] = await Promise.all([
-    supabase
-      .from("kategori_laporan")
-      .select("id_kategori, nama_kategori, id_kategori_induk")
-      .eq("id_kategori", laporanData.id_kategori)
-      .maybeSingle(),
-    supabase
-      .from("wilayah")
-      .select("id_wilayah, nama_wilayah")
-      .eq("id_wilayah", laporanData.id_wilayah)
-      .maybeSingle(),
-    supabase
-      .from("pengguna")
-      .select("id_pengguna, nama")
-      .eq("id_pengguna", laporanData.id_pelapor)
-      .maybeSingle(),
+    getMasterData(),
+    laporanData.is_anonim
+      ? Promise.resolve({ data: null })
+      : laporanData.id_pelapor === idSesiPengguna
+      ? Promise.resolve({ data: { id_pengguna: idSesiPengguna, nama: namaPengguna } })
+      : supabase
+          .from("pengguna")
+          .select("id_pengguna, nama")
+          .eq("id_pengguna", laporanData.id_pelapor)
+          .maybeSingle(),
     supabase
       .from("riwayat_status")
-      .select("*")
+      .select("status_baru, waktu_perubahan, catatan")
       .eq("id_laporan", laporanData.id_laporan)
       .order("waktu_perubahan", { ascending: false }),
     supabase
       .from("lampiran_laporan")
-      .select("*")
+      .select("jenis_lampiran, path_berkas")
       .eq("id_laporan", laporanData.id_laporan),
     supabase
       .from("penilaian_kepuasan")
@@ -118,8 +112,8 @@ export default async function DetailLaporanPage({ searchParams }: DetailLaporanP
   ]);
 
   const kodeLaporan = `#TDA-${String(laporanData.id_laporan).padStart(4, "0")}`;
-  const kategoriNama = katData?.nama_kategori || "Infrastruktur";
-  const wilayahNama = wilData?.nama_wilayah || "Sumedang";
+  const kategoriNama = katMap[laporanData.id_kategori] || "Infrastruktur";
+  const wilayahNama = wilMap[laporanData.id_wilayah] || "Sumedang";
   const pelaporNama = laporanData.is_anonim
     ? "Disembunyikan"
     : pelaporData?.nama || "Warga Sumedang";

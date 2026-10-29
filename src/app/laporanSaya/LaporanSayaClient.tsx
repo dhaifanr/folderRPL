@@ -41,26 +41,10 @@ export default function LaporanSayaClient({
   const [filterKategori, setFilterKategori] = useState("Semua kategori");
   const [filterKecamatan, setFilterKecamatan] = useState("Semua kecamatan");
 
-  // Tarik data terbaru dari API saat client mount untuk update otomatis
+  // Sinkronkan state dari Server Component tanpa double-fetch berulang saat mount
   useEffect(() => {
-    let aktif = true;
-    async function muatLaporanTerbaru() {
-      try {
-        const res = await fetch("/api/laporan?saya=true");
-        if (!res.ok) return;
-        const resJson = await res.json();
-        if (aktif && resJson.success && Array.isArray(resJson.data)) {
-          setDaftarLaporan(resJson.data);
-        }
-      } catch {
-        // Biarkan data awal jika fetch gagal
-      }
-    }
-    muatLaporanTerbaru();
-    return () => {
-      aktif = false;
-    };
-  }, []);
+    setDaftarLaporan(initialLaporan);
+  }, [initialLaporan]);
 
   // Hitung jumlah laporan menunggu konfirmasi
   const jumlahMenungguKonfirmasi = useMemo(() => {

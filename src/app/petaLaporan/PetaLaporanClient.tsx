@@ -50,39 +50,10 @@ export default function PetaLaporanClient({
   const [filterKategori, setFilterKategori] = useState("Semua kategori");
   const [filterStatus, setFilterStatus] = useState("Semua status");
 
-  // Tarik data terbaru dari API saat client mount agar titik selalu up-to-date
+  // Sinkronkan state dengan data segar dari Server Component (tanpa double-fetch berulang saat mount)
   useEffect(() => {
-    let aktif = true;
-    async function muatTerbaru() {
-      try {
-        const res = await fetch("/api/laporan");
-        if (!res.ok) return;
-        const resJson = await res.json();
-        if (aktif && resJson.success && Array.isArray(resJson.data) && resJson.data.length > 0) {
-          const titikApi: TitikLaporan[] = resJson.data.map((r: any) => ({
-            id: String(r.id),
-            kode: r.kode,
-            judul: r.judul,
-            kategori: r.kategori,
-            subkategori: r.kategori,
-            kecamatan: r.kecamatan,
-            status: r.status,
-            slaTeks: r.slaTeks,
-            lat: typeof r.lat === "number" ? r.lat : -6.9328,
-            lng: typeof r.lng === "number" ? r.lng : 107.7745,
-            alamat: r.alamat || r.kecamatan,
-          }));
-          setTitikList(titikApi);
-        }
-      } catch {
-        // Abaikan
-      }
-    }
-    muatTerbaru();
-    return () => {
-      aktif = false;
-    };
-  }, []);
+    setTitikList(initialTitikList);
+  }, [initialTitikList]);
 
   // Opsi Kecamatan Dinamis
   const opsiKecamatan = useMemo(() => {

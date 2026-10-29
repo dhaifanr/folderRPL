@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { supabase } from "@/lib/supabase";
+import { supabase, getMasterData } from "@/lib/supabase";
 import LaporanSayaClient, { LaporanItem } from "./LaporanSayaClient";
 
 export const metadata = {
@@ -37,7 +37,9 @@ export default async function LaporanSayaPage() {
   try {
     let query = supabase
       .from("laporan")
-      .select("*")
+      .select(
+        "id_laporan, id_kategori, id_wilayah, id_pelapor, id_petugas, judul, status, tenggat_sla"
+      )
       .order("id_laporan", { ascending: false });
 
     // Filter sesuai pengguna yang sedang login
@@ -45,30 +47,16 @@ export default async function LaporanSayaPage() {
       query = query.eq("id_pelapor", idPelapor);
     }
 
-    const { data: laporanList, error } = await query;
+    const [{ data: laporanList, error }, { katMap, wilMap }] = await Promise.all([
+      query,
+      getMasterData(),
+    ]);
 
     if (error) {
       console.error("[LaporanSayaPage] Supabase error:", error.message);
     }
 
     if (laporanList && laporanList.length > 0) {
-      const { data: katList } = await supabase
-        .from("kategori_laporan")
-        .select("id_kategori, nama_kategori");
-      const { data: wilList } = await supabase
-        .from("wilayah")
-        .select("id_wilayah, nama_wilayah");
-
-      const katMap: Record<number, string> = {};
-      katList?.forEach((k) => {
-        katMap[k.id_kategori] = k.nama_kategori;
-      });
-
-      const wilMap: Record<number, string> = {};
-      wilList?.forEach((w) => {
-        wilMap[w.id_wilayah] = w.nama_wilayah;
-      });
-
       dbLaporan = laporanList.map((row) => {
         const kode = `#TDA-${String(row.id_laporan).padStart(4, "0")}`;
         const katNama = katMap[row.id_kategori] || "Lainnya";

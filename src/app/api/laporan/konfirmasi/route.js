@@ -46,31 +46,34 @@ export async function POST(request) {
     const numericId = parseInt(id_laporan, 10);
 
     if (!isNaN(numericId)) {
-      // Update status laporan di Supabase jika ada
-      await supabase
-        .from("laporan")
-        .update({ status: statusBaru })
-        .eq("id_laporan", numericId);
-
-      // Catat riwayat status
-      await supabase.from("riwayat_status").insert({
-        id_laporan: numericId,
-        status_lama: "ditangani",
-        status_baru: statusBaru,
-        catatan: catatanRiwayat,
-      });
-
-      // Jika ditolak, buat periode SLA baru
-      if (tindakan === "tolak") {
-        await supabase.from("periode_sla").insert({
+      const dbTasks = [
+        supabase
+          .from("laporan")
+          .update({ status: statusBaru })
+          .eq("id_laporan", numericId),
+        supabase.from("riwayat_status").insert({
           id_laporan: numericId,
-          urutan_periode: 2,
-          jenis_periode: "penolakan_warga",
-          alasan_reset: alasan_penolakan,
-          waktu_mulai: new Date().toISOString(),
-          waktu_tenggat: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-        });
+          status_lama: "ditangani",
+          status_baru: statusBaru,
+          catatan: catatanRiwayat,
+        }),
+      ];
+
+      // Jika ditolak, buat periode SLA baru secara paralel
+      if (tindakan === "tolak") {
+        dbTasks.push(
+          supabase.from("periode_sla").insert({
+            id_laporan: numericId,
+            urutan_periode: 2,
+            jenis_periode: "penolakan_warga",
+            alasan_reset: alasan_penolakan,
+            waktu_mulai: new Date().toISOString(),
+            waktu_tenggat: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+          })
+        );
       }
+
+      await Promise.all(dbTasks);
     }
 
     return NextResponse.json({

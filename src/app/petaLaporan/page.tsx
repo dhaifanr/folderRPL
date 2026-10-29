@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { supabase } from "@/lib/supabase";
+import { supabase, getMasterData } from "@/lib/supabase";
 import PetaLaporanClient, {
   StatistikItem,
   CategoryBarItem,
@@ -39,27 +39,28 @@ export default async function PetaLaporanPage() {
     }
   }
 
-  // Query Supabase untuk seluruh data laporan, wilayah, kategori, kepuasan, dan pengguna
+  // Query Supabase secara paralel (hanya kolom yang diperlukan + cache master data)
   const [
     { data: laporanList },
-    { data: katList },
-    { data: wilList },
+    { katList: kategoris, wilList: wilayahs, wilMap },
     { data: ratingList },
     { data: penggunaList },
   ] = await Promise.all([
     supabase
       .from("laporan")
-      .select("*")
+      .select(
+        "id_laporan, id_pelapor, id_kategori, id_wilayah, judul, status, tenggat_sla, latitude, longitude, alamat_deskriptif"
+      )
       .order("id_laporan", { ascending: false }),
-    supabase.from("kategori_laporan").select("*"),
-    supabase.from("wilayah").select("*"),
+    getMasterData(),
     supabase.from("penilaian_kepuasan").select("rating"),
-    supabase.from("pengguna").select("id_pengguna, kategori_rentan"),
+    supabase
+      .from("pengguna")
+      .select("id_pengguna, kategori_rentan")
+      .not("kategori_rentan", "is", null),
   ]);
 
   const laporans = laporanList || [];
-  const kategoris = katList || [];
-  const wilayahs = wilList || [];
   const ratings = ratingList || [];
   const penggunas = penggunaList || [];
 
@@ -70,12 +71,6 @@ export default async function PetaLaporanPage() {
       nama: k.nama_kategori,
       idInduk: k.id_kategori_induk,
     };
-  });
-
-  // Peta Wilayah
-  const wilMap: Record<number, string> = {};
-  wilayahs.forEach((w) => {
-    wilMap[w.id_wilayah] = w.nama_wilayah;
   });
 
   // Peta Pengguna Rentan

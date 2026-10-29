@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { supabase } from "@/lib/supabase";
+import { getMasterData } from "@/lib/supabase";
 import BuatLaporanClient, { KategoriTree } from "./BuatLaporanClient";
 
 export const metadata = {
@@ -30,14 +30,8 @@ export default async function BuatLaporanPage() {
     }
   }
 
-  // Tarik data Kategori dan Wilayah dari Supabase
-  const [{ data: katList }, { data: wilList }] = await Promise.all([
-    supabase.from("kategori_laporan").select("*").order("id_kategori", { ascending: true }),
-    supabase.from("wilayah").select("nama_wilayah").order("id_wilayah", { ascending: true }),
-  ]);
-
-  const rawKategoris = katList || [];
-  const rawWilayahs = wilList || [];
+  // Tarik data Kategori dan Wilayah dari cache master Supabase
+  const { katList: rawKategoris, wilList: rawWilayahs } = await getMasterData();
 
   // Bangun struktur pohon kategori dari tabel kategori_laporan
   const indukMap: Record<number, string> = {};

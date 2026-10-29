@@ -105,7 +105,39 @@ export default function BuatLaporanClient({
 
     const reader = new FileReader();
     reader.onload = () => {
-      setFotoPreview(reader.result as string);
+      const dataUrl = reader.result as string;
+      // Kompres gambar secara otomatis di sisi client (maks 1200px, JPEG 0.75) agar ringan saat dikirim & dimuat
+      const img = new window.Image();
+      img.onload = () => {
+        try {
+          const MAX_DIM = 1200;
+          let { width, height } = img;
+          if (width > MAX_DIM || height > MAX_DIM) {
+            if (width > height) {
+              height = Math.round((height * MAX_DIM) / width);
+              width = MAX_DIM;
+            } else {
+              width = Math.round((width * MAX_DIM) / height);
+              height = MAX_DIM;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, width, height);
+            const compressed = canvas.toDataURL("image/jpeg", 0.75);
+            setFotoPreview(compressed);
+            return;
+          }
+        } catch {
+          // Fallback ke dataUrl asli
+        }
+        setFotoPreview(dataUrl);
+      };
+      img.onerror = () => setFotoPreview(dataUrl);
+      img.src = dataUrl;
     };
     reader.readAsDataURL(file);
   }

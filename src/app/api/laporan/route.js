@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { supabase, getMasterData } from "@/lib/supabase";
 
 const SLA_JAM_DEFAULT = {
   "Jalan Berlubang / Rusak": 24,
@@ -21,16 +21,6 @@ export async function POST(request) {
       } catch {
         // fallback
       }
-    }
-
-    // Jika belum login atau sesi tamu, gunakan akun pertama atau default
-    if (!idPelapor) {
-      const { data: userFirst } = await supabase
-        .from("pengguna")
-        .select("id_pengguna")
-        .limit(1)
-        .maybeSingle();
-      idPelapor = userFirst?.id_pengguna || 1;
     }
 
     const body = await request.json();
@@ -55,38 +45,38 @@ export async function POST(request) {
       );
     }
 
-    // Cari ID Kategori dari tabel kategori_laporan
-    let idKategori = 5; // Default subkategori
-    const { data: katData } = await supabase
-      .from("kategori_laporan")
-      .select("id_kategori, batas_waktu_sla_jam")
-      .ilike("nama_kategori", `%${subkategori || kategori || "Jalan"}%`)
-      .limit(1)
-      .maybeSingle();
+    // Ambil data master kategori & wilayah dari cache secara paralel dengan fallback user
+    const [{ katList, wilList }, userFirstRes] = await Promise.all([
+      getMasterData(),
+      !idPelapor
+        ? supabase.from("pengguna").select("id_pengguna").limit(1).maybeSingle()
+        : Promise.resolve({ data: null }),
+    ]);
 
-    if (katData?.id_kategori) {
-      idKategori = katData.id_kategori;
+    if (!idPelapor) {
+      idPelapor = userFirstRes?.data?.id_pengguna || 1;
     }
+
+    // Cari ID Kategori dari master cache
+    const targetKatKey = (subkategori || kategori || "Jalan").toLowerCase();
+    const matchedKat = katList.find((k) =>
+      k.nama_kategori.toLowerCase().includes(targetKatKey)
+    );
+    const idKategori = matchedKat?.id_kategori || 5;
 
     // Hitung SLA
     const batasJam =
-      katData?.batas_waktu_sla_jam ||
+      matchedKat?.batas_waktu_sla_jam ||
       SLA_JAM_DEFAULT[subkategori] ||
       24;
     const tenggatSla = new Date(Date.now() + batasJam * 60 * 60 * 1000).toISOString();
 
-    // Cari ID Wilayah
-    let idWilayah = 1; // Default Jatinangor
-    const { data: wilData } = await supabase
-      .from("wilayah")
-      .select("id_wilayah")
-      .ilike("nama_wilayah", `%${kecamatan || "Jatinangor"}%`)
-      .limit(1)
-      .maybeSingle();
-
-    if (wilData?.id_wilayah) {
-      idWilayah = wilData.id_wilayah;
-    }
+    // Cari ID Wilayah dari master cache
+    const targetWilKey = (kecamatan || "Jatinangor").toLowerCase();
+    const matchedWil = wilList.find((w) =>
+      w.nama_wilayah.toLowerCase().includes(targetWilKey)
+    );
+    const idWilayah = matchedWil?.id_wilayah || 1;
 
     const alamatGabungan = [desa, patokan].filter(Boolean).join(", ") || "Kabupaten Sumedang";
 
@@ -119,24 +109,29 @@ export async function POST(request) {
 
     const kodeLaporan = `#TDA-${String(laporanBaru.id_laporan).padStart(4, "0")}`;
 
-    // Catat riwayat status awal
-    await supabase.from("riwayat_status").insert({
-      id_laporan: laporanBaru.id_laporan,
-      status_lama: null,
-      status_baru: "menunggu_verifikasi",
-      catatan: "Laporan dibuat oleh pelapor.",
-    });
-
-    // Simpan lampiran foto jika ada
-    if (fotoUrl) {
-      await supabase.from("lampiran_laporan").insert({
+    // Catat riwayat status awal & lampiran foto secara paralel (Promise.all)
+    const tasksAfterInsert = [
+      supabase.from("riwayat_status").insert({
         id_laporan: laporanBaru.id_laporan,
-        jenis_lampiran: "bukti_awal",
-        nama_berkas: "foto_laporan.jpg",
-        path_berkas: fotoUrl,
-        ukuran: 1024 * 50,
-      });
+        status_lama: null,
+        status_baru: "menunggu_verifikasi",
+        catatan: "Laporan dibuat oleh pelapor.",
+      }),
+    ];
+
+    if (fotoUrl) {
+      tasksAfterInsert.push(
+        supabase.from("lampiran_laporan").insert({
+          id_laporan: laporanBaru.id_laporan,
+          jenis_lampiran: "bukti_awal",
+          nama_berkas: "foto_laporan.jpg",
+          path_berkas: fotoUrl,
+          ukuran: 1024 * 50,
+        })
+      );
     }
+
+    await Promise.all(tasksAfterInsert);
 
     return NextResponse.json({
       success: true,
@@ -169,10 +164,12 @@ export async function GET(request) {
       }
     }
 
-    // Ambil data laporan dari Supabase
+    // Ambil data laporan dari Supabase secara paralel dengan cache master data
     let query = supabase
       .from("laporan")
-      .select("*")
+      .select(
+        "id_laporan, id_kategori, id_wilayah, id_pelapor, id_petugas, judul, status, tenggat_sla, latitude, longitude, alamat_deskriptif"
+      )
       .order("id_laporan", { ascending: false });
 
     // HANYA filter pelapor jika diminta secara spesifik oleh halaman laporanSaya (?saya=true)
@@ -180,30 +177,15 @@ export async function GET(request) {
       query = query.eq("id_pelapor", idPelapor);
     }
 
-    let { data: laporanList, error } = await query;
+    const [{ data: laporanList, error }, { katMap, wilMap }] = await Promise.all([
+      query,
+      getMasterData(),
+    ]);
 
     if (error) {
       console.error("[GET /api/laporan] Supabase error:", error.message);
       return NextResponse.json({ success: false, data: [] }, { status: 500 });
     }
-
-    // Ambil kategori dan wilayah untuk label tampilan
-    const { data: katList } = await supabase
-      .from("kategori_laporan")
-      .select("id_kategori, nama_kategori");
-    const { data: wilList } = await supabase
-      .from("wilayah")
-      .select("id_wilayah, nama_wilayah");
-
-    const katMap = {};
-    katList?.forEach((k) => {
-      katMap[k.id_kategori] = k.nama_kategori;
-    });
-
-    const wilMap = {};
-    wilList?.forEach((w) => {
-      wilMap[w.id_wilayah] = w.nama_wilayah;
-    });
 
     const formatted = (laporanList || []).map((row) => {
       const kode = `#TDA-${String(row.id_laporan).padStart(4, "0")}`;
