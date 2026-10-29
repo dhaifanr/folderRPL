@@ -1,7 +1,9 @@
 import Image from "next/image";
 import PetaSebaran, { TitikLaporan } from "@/components/PetaSebaran";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { supabase } from "@/lib/supabase";
+import HeaderWarga from "@/components/HeaderWarga";
 import PetaLaporanPage from "./petaLaporan/page";
 import DetailLaporanPage from "./detailLaporan/page";
 import LaporanSayaPage from "./laporanSaya/page";
@@ -45,6 +47,28 @@ export default async function HomePage({
   }
   if (page === "buatLaporan") {
     return <BuatLaporanPage />;
+  }
+
+  // Ambil sesi pengguna yang sedang login dari cookie tada_session
+  const cookieStore = await cookies();
+  const sessionCookie = cookieStore.get("tada_session");
+  let isLoggedIn = false;
+  let namaPengguna = "Warga";
+  let peranPengguna = "Warga";
+  if (sessionCookie?.value) {
+    try {
+      const sesi = JSON.parse(sessionCookie.value);
+      if (sesi.id_pengguna || sesi.nama) {
+        isLoggedIn = true;
+        namaPengguna = sesi.nama || "Warga";
+        peranPengguna =
+          sesi.peran === "masyarakat" || sesi.peran === "warga"
+            ? "Warga"
+            : sesi.peran || "Warga";
+      }
+    } catch {
+      // Abaikan jika gagal parse
+    }
   }
 
   // Tarik data murni dari database Supabase
@@ -155,58 +179,14 @@ export default async function HomePage({
           </div>
         </div>
 
-        {/* Glassmorphic Header — Sejajar penuh dengan Peta & Statistik (max-w-[1440px] px-6 lg:px-[80px]) */}
-        <header className="relative z-20 w-full border-b border-white/20 bg-white/10 backdrop-blur-[4px]">
-          <div className="mx-auto flex h-[64px] w-full max-w-[1440px] items-center justify-between px-6 lg:px-[80px]">
-            <div className="flex h-full items-center gap-[40px]">
-              <Link
-                href="/"
-                className="flex items-baseline gap-[8px] whitespace-nowrap"
-              >
-                <span className="text-[20px] font-bold leading-[28px] text-[var(--brand-500)]">
-                  Tada!
-                </span>
-                <span className="text-[14px] font-normal leading-[20px] text-white">
-                  Tanggap Sumedang
-                </span>
-              </Link>
-
-              <nav
-                className="flex h-full items-center gap-[8px]"
-                aria-label="Menu Utama"
-              >
-                <Link
-                  href="/"
-                  aria-current="page"
-                  className="flex h-full items-center border-b-[3px] border-[var(--brand-500)] px-[12px] text-[16px] font-semibold leading-[24px] text-[var(--brand-500)]"
-                >
-                  Beranda
-                </Link>
-                <Link
-                  href="/petaLaporan"
-                  className="flex h-full items-center px-[12px] text-[16px] font-medium leading-[24px] text-white transition-colors hover:text-[var(--brand-500)]"
-                >
-                  Peta &amp; Statistik
-                </Link>
-              </nav>
-            </div>
-
-            <div className="flex items-center gap-[8px]">
-              <Link
-                href="/login"
-                className="flex h-[40px] items-center justify-center rounded-[10px] border border-[var(--garis-tegas)] bg-[var(--bg-permukaan)] px-[16px] text-[16px] font-semibold leading-[24px] text-[var(--teks-utama)] transition-colors hover:bg-[var(--bg-lembut)]"
-              >
-                Masuk
-              </Link>
-              <Link
-                href="/register"
-                className="flex h-[40px] items-center justify-center rounded-[10px] bg-[var(--brand-500)] px-[16px] text-[16px] font-semibold leading-[24px] text-white shadow-sm transition-opacity hover:opacity-90"
-              >
-                Daftar
-              </Link>
-            </div>
-          </div>
-        </header>
+        {/* Glassmorphic Header — Sejajar penuh & otomatis mendeteksi status login user */}
+        <HeaderWarga
+          menuAktif="beranda"
+          transparan={true}
+          isLoggedIn={isLoggedIn}
+          nama={namaPengguna}
+          peran={peranPengguna}
+        />
 
         {/* Konten Hero & 4 Kartu Metrik */}
         <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col px-6 pb-[64px] pt-[72px] lg:px-[80px]">

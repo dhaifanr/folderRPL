@@ -6,15 +6,19 @@ import { useState } from "react";
 import ModalPopUp from "./ModalPopUp";
 
 type HeaderWargaProps = {
-  menuAktif?: "laporanSaya" | "buatLaporan" | "profil";
+  menuAktif?: "beranda" | "peta" | "laporanSaya" | "buatLaporan" | "profil";
   nama?: string;
   peran?: string;
+  isLoggedIn?: boolean;
+  transparan?: boolean;
 };
 
 export default function HeaderWarga({
   menuAktif = "laporanSaya",
-  nama = "Renadi Wilantara",
+  nama = "Warga",
   peran = "Warga",
+  isLoggedIn = true,
+  transparan = false,
 }: HeaderWargaProps) {
   const router = useRouter();
   const [loadingKeluar, setLoadingKeluar] = useState(false);
@@ -29,10 +33,23 @@ export default function HeaderWarga({
       // Abaikan error jaringan dan tetap alihkan ke login
     } finally {
       setPopUpKeluarTerbuka(false);
+      setLoadingKeluar(false);
       router.push("/login");
       router.refresh();
     }
   }
+
+  const menuItems = isLoggedIn
+    ? [
+        { key: "beranda", label: "Beranda", href: "/" },
+        { key: "peta", label: "Peta & Statistik", href: "/petaLaporan" },
+        { key: "laporanSaya", label: "Laporan Saya", href: "/laporanSaya" },
+        { key: "buatLaporan", label: "Buat Laporan", href: "/buatLaporan" },
+      ]
+    : [
+        { key: "beranda", label: "Beranda", href: "/" },
+        { key: "peta", label: "Peta & Statistik", href: "/petaLaporan" },
+      ];
 
   return (
     <>
@@ -46,114 +63,166 @@ export default function HeaderWarga({
         onKonfirmasiSekunder={handleKeluar}
       />
 
-      <header className="w-full shrink-0 border-b border-[var(--garis-default)] bg-[var(--bg-permukaan)]">
+      <header
+        className={
+          transparan
+            ? "relative z-20 w-full shrink-0 border-b border-white/20 bg-white/10 backdrop-blur-[4px]"
+            : "w-full shrink-0 border-b border-[var(--garis-default)] bg-[var(--bg-permukaan)]"
+        }
+      >
         <div className="mx-auto flex h-[64px] w-full max-w-[1440px] items-center justify-between px-6 lg:px-[80px]">
-          {/* Sisi Kiri: Logo & Navigasi Warga */}
+          {/* Sisi Kiri: Logo & Navigasi */}
           <div className="flex h-full items-center gap-[40px]">
-          <Link href="/" className="flex items-baseline gap-2 whitespace-nowrap">
-            <span className="text-xl font-bold leading-7 text-[var(--brand-500)]">
-              Tada!
-            </span>
-            <span className="hidden text-sm leading-5 text-[var(--teks-sekunder)] sm:inline">
-              Tanggap Sumedang
-            </span>
-          </Link>
-
-          <nav className="flex h-full gap-2">
-            <Link
-              href="/laporanSaya"
-              aria-current={menuAktif === "laporanSaya" ? "page" : undefined}
-              className={`flex h-full items-center whitespace-nowrap px-3 text-base leading-6 transition-colors ${
-                menuAktif === "laporanSaya"
-                  ? "border-b-[3px] border-[var(--brand-500)] font-semibold text-[var(--brand-500)]"
-                  : "font-medium text-[var(--teks-sekunder)] hover:text-[var(--teks-utama)]"
-              }`}
-            >
-              Laporan Saya
-            </Link>
-            <Link
-              href="/buatLaporan"
-              aria-current={menuAktif === "buatLaporan" ? "page" : undefined}
-              className={`flex h-full items-center whitespace-nowrap px-3 text-base leading-6 transition-colors ${
-                menuAktif === "buatLaporan"
-                  ? "border-b-[3px] border-[var(--brand-500)] font-semibold text-[var(--brand-500)]"
-                  : "font-medium text-[var(--teks-sekunder)] hover:text-[var(--teks-utama)]"
-              }`}
-            >
-              Buat Laporan
-            </Link>
-          </nav>
-        </div>
-
-        {/* Sisi Kanan: Lonceng Notifikasi, Profil, & Tombol Keluar */}
-        <div className="flex items-center gap-4">
-          {/* Tombol Notifikasi */}
-          <button
-            type="button"
-            aria-label="Lihat notifikasi"
-            className="flex size-10 items-center justify-center rounded-lg text-[var(--teks-sekunder)] transition-colors hover:bg-[var(--bg-lembut)] hover:text-[var(--teks-utama)]"
-          >
-            <img
-              alt=""
-              aria-hidden="true"
-              src="/assets/icon-bell.svg"
-              className="size-5"
-            />
-          </button>
-
-          {/* Profil Pengguna (Klik untuk Pengaturan Profil - Story Case 2.6) */}
-          <Link
-            href="/profil"
-            title="Pengaturan Profil"
-            className={`flex items-center gap-3 rounded-lg px-2 py-1 transition-colors hover:bg-[var(--bg-lembut)] ${
-              menuAktif === "profil" ? "bg-[var(--bg-brand-lembut)]" : ""
-            }`}
-          >
-            <div className="flex size-9 items-center justify-center rounded-full bg-[var(--brand-500)] text-white">
-              <svg
-                className="size-5"
-                fill="currentColor"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
+            <Link href="/" className="flex items-baseline gap-[8px] whitespace-nowrap">
+              <span className="text-[20px] font-bold leading-[28px] text-[var(--brand-500)]">
+                Tada!
+              </span>
+              <span
+                className={`hidden text-[14px] font-normal leading-[20px] sm:inline ${
+                  transparan ? "text-white" : "text-[var(--teks-sekunder)]"
+                }`}
               >
-                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
-              </svg>
-            </div>
-            <div className="hidden flex-col text-left sm:flex">
-              <span className="max-w-[140px] truncate text-sm font-semibold leading-5 text-[var(--teks-utama)]">
-                {nama}
+                Tanggap Sumedang
               </span>
-              <span className="text-xs leading-4 text-[var(--teks-sekunder)]">
-                {peran}
-              </span>
-            </div>
-          </Link>
+            </Link>
 
-          {/* Tombol Keluar / Logout (Memicu Pop-up Keluar Akun) */}
-          <button
-            type="button"
-            onClick={() => setPopUpKeluarTerbuka(true)}
-            disabled={loadingKeluar}
-            aria-label="Keluar dari akun"
-            title="Keluar"
-            className="flex size-10 cursor-pointer items-center justify-center rounded-lg text-[var(--teks-sekunder)] transition-colors hover:bg-red-50 hover:text-[var(--teks-bahaya)] disabled:opacity-50"
-          >
-            <svg
-              className="size-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"
-              />
-            </svg>
-          </button>
-        </div>
+            <nav className="flex h-full items-center gap-[8px]" aria-label="Menu Utama">
+              {menuItems.map((item) => {
+                const aktif = menuAktif === item.key;
+                return (
+                  <Link
+                    key={item.key}
+                    href={item.href}
+                    aria-current={aktif ? "page" : undefined}
+                    className={`flex h-full items-center whitespace-nowrap px-[12px] text-[16px] leading-[24px] transition-colors ${
+                      aktif
+                        ? "border-b-[3px] border-[var(--brand-500)] font-semibold text-[var(--brand-500)]"
+                        : transparan
+                        ? "font-medium text-white hover:text-[var(--brand-500)]"
+                        : "font-medium text-[var(--teks-sekunder)] hover:text-[var(--teks-utama)]"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+
+          {/* Sisi Kanan: Jika sudah login tampilkan User & Keluar, jika belum tampilkan Masuk & Daftar */}
+          {isLoggedIn ? (
+            <div className="flex items-center gap-4">
+              {/* Tombol Notifikasi */}
+              <button
+                type="button"
+                aria-label="Lihat notifikasi"
+                className={`flex size-10 items-center justify-center rounded-lg transition-colors ${
+                  transparan
+                    ? "text-white hover:bg-white/15"
+                    : "text-[var(--teks-sekunder)] hover:bg-[var(--bg-lembut)] hover:text-[var(--teks-utama)]"
+                }`}
+              >
+                <svg
+                  className="size-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"
+                  />
+                </svg>
+              </button>
+
+              {/* Profil Pengguna (Klik untuk Pengaturan Profil) */}
+              <Link
+                href="/profil"
+                title="Pengaturan Profil"
+                className={`flex items-center gap-3 rounded-lg px-2 py-1 transition-colors ${
+                  transparan
+                    ? "hover:bg-white/15"
+                    : menuAktif === "profil"
+                    ? "bg-[var(--bg-brand-lembut)]"
+                    : "hover:bg-[var(--bg-lembut)]"
+                }`}
+              >
+                <div className="flex size-9 items-center justify-center rounded-full bg-[var(--brand-500)] text-white shadow-xs">
+                  <svg
+                    className="size-5"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                  </svg>
+                </div>
+                <div className="hidden flex-col text-left sm:flex">
+                  <span
+                    className={`max-w-[140px] truncate text-sm font-semibold leading-5 ${
+                      transparan ? "text-white" : "text-[var(--teks-utama)]"
+                    }`}
+                  >
+                    {nama}
+                  </span>
+                  <span
+                    className={`text-xs leading-4 ${
+                      transparan ? "text-white/80" : "text-[var(--teks-sekunder)]"
+                    }`}
+                  >
+                    {peran}
+                  </span>
+                </div>
+              </Link>
+
+              {/* Tombol Keluar / Logout */}
+              <button
+                type="button"
+                onClick={() => setPopUpKeluarTerbuka(true)}
+                disabled={loadingKeluar}
+                aria-label="Keluar dari akun"
+                title="Keluar"
+                className={`flex size-10 cursor-pointer items-center justify-center rounded-lg transition-colors disabled:opacity-50 ${
+                  transparan
+                    ? "text-white hover:bg-red-500/25 hover:text-red-200"
+                    : "text-[var(--teks-sekunder)] hover:bg-red-50 hover:text-[var(--teks-bahaya)]"
+                }`}
+              >
+                <svg
+                  className="size-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"
+                  />
+                </svg>
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-[8px]">
+              <Link
+                href="/login"
+                className="flex h-[40px] items-center justify-center rounded-[10px] border border-[var(--garis-tegas)] bg-[var(--bg-permukaan)] px-[16px] text-[16px] font-semibold leading-[24px] text-[var(--teks-utama)] transition-colors hover:bg-[var(--bg-lembut)]"
+              >
+                Masuk
+              </Link>
+              <Link
+                href="/register"
+                className="flex h-[40px] items-center justify-center rounded-[10px] bg-[var(--brand-500)] px-[16px] text-[16px] font-semibold leading-[24px] text-white shadow-sm transition-opacity hover:opacity-90"
+              >
+                Daftar
+              </Link>
+            </div>
+          )}
         </div>
       </header>
     </>

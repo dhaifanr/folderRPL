@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { supabase } from "@/lib/supabase";
 import PetaLaporanClient, {
   StatistikItem,
@@ -16,6 +17,28 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function PetaLaporanPage() {
+  // Ambil sesi pengguna dari cookie tada_session
+  const cookieStore = await cookies();
+  const sessionCookie = cookieStore.get("tada_session");
+  let isLoggedIn = false;
+  let namaPengguna = "Warga";
+  let peranPengguna = "Warga";
+  if (sessionCookie?.value) {
+    try {
+      const sesi = JSON.parse(sessionCookie.value);
+      if (sesi.id_pengguna || sesi.nama) {
+        isLoggedIn = true;
+        namaPengguna = sesi.nama || "Warga";
+        peranPengguna =
+          sesi.peran === "masyarakat" || sesi.peran === "warga"
+            ? "Warga"
+            : sesi.peran || "Warga";
+      }
+    } catch {
+      // Abaikan jika gagal parse
+    }
+  }
+
   // Query Supabase untuk seluruh data laporan, wilayah, kategori, kepuasan, dan pengguna
   const [
     { data: laporanList },
@@ -215,6 +238,9 @@ export default async function PetaLaporanPage() {
       districtReports={districtReports}
       rentanCount={rentanCount}
       persenRentan={persenRentan}
+      isLoggedIn={isLoggedIn}
+      namaPengguna={namaPengguna}
+      peranPengguna={peranPengguna}
     />
   );
 }

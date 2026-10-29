@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import PetaSebaran, { TitikLaporan } from "@/components/PetaSebaran";
+import HeaderWarga from "@/components/HeaderWarga";
 
 export type StatistikItem = {
   label: string;
@@ -28,6 +29,9 @@ type Props = {
   districtReports: DistrictReportItem[];
   rentanCount: number;
   persenRentan: number;
+  isLoggedIn?: boolean;
+  namaPengguna?: string;
+  peranPengguna?: string;
 };
 
 export default function PetaLaporanClient({
@@ -37,6 +41,9 @@ export default function PetaLaporanClient({
   districtReports = [],
   rentanCount = 0,
   persenRentan = 0,
+  isLoggedIn = false,
+  namaPengguna = "Warga",
+  peranPengguna = "Warga",
 }: Props) {
   const [titikList, setTitikList] = useState<TitikLaporan[]>(initialTitikList);
   const [filterKecamatan, setFilterKecamatan] = useState("Semua kecamatan");
@@ -131,58 +138,13 @@ export default function PetaLaporanClient({
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg-brand-lembut)]">
-      {/* Header Publik Tada! */}
-      <header className="w-full border-b border-[var(--garis-default)] bg-[var(--bg-permukaan)]">
-        <div className="mx-auto flex h-[64px] w-full max-w-[1440px] items-center justify-between px-6 lg:px-[80px]">
-          <div className="flex h-full items-center gap-[40px]">
-            <Link
-              href="/"
-              className="flex items-baseline gap-[8px] whitespace-nowrap"
-            >
-              <span className="text-[20px] font-bold leading-[28px] text-[var(--brand-500)]">
-                Tada!
-              </span>
-              <span className="text-[14px] font-normal leading-[20px] text-[var(--teks-sekunder)]">
-                Tanggap Sumedang
-              </span>
-            </Link>
-
-            <nav
-              className="flex h-full items-center gap-[8px]"
-              aria-label="Menu Utama"
-            >
-              <Link
-                href="/"
-                className="flex h-full items-center px-[12px] text-[16px] font-medium leading-[24px] text-[var(--teks-sekunder)] transition-colors hover:text-[var(--brand-500)]"
-              >
-                Beranda
-              </Link>
-              <Link
-                href="/petaLaporan"
-                aria-current="page"
-                className="flex h-full items-center border-b-[3px] border-[var(--brand-500)] px-[12px] text-[16px] font-semibold leading-[24px] text-[var(--brand-500)]"
-              >
-                Peta &amp; Statistik
-              </Link>
-            </nav>
-          </div>
-
-          <div className="flex items-center gap-[8px]">
-            <Link
-              href="/login"
-              className="flex h-[40px] items-center justify-center rounded-[10px] border border-[var(--garis-tegas)] bg-[var(--bg-permukaan)] px-[16px] text-[16px] font-semibold leading-[24px] text-[var(--teks-utama)] transition-colors hover:bg-[var(--bg-lembut)]"
-            >
-              Masuk
-            </Link>
-            <Link
-              href="/register"
-              className="flex h-[40px] items-center justify-center rounded-[10px] bg-[var(--brand-500)] px-[16px] text-[16px] font-semibold leading-[24px] text-white transition-opacity hover:opacity-90"
-            >
-              Daftar
-            </Link>
-          </div>
-        </div>
-      </header>
+      {/* Header Tada! — Mendeteksi otomatis status login user */}
+      <HeaderWarga
+        menuAktif="peta"
+        isLoggedIn={isLoggedIn}
+        nama={namaPengguna}
+        peran={peranPengguna}
+      />
 
       {/* Main Content */}
       <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-[24px] px-6 pb-[48px] pt-[32px] lg:px-[80px]">
