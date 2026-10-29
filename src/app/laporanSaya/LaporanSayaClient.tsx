@@ -33,7 +33,7 @@ const DATA_LAPORAN_DEFAULT: LaporanItem[] = [
     slaTeks: "Sisa 2 hari",
     slaTipe: "aman",
     penanggungJawab: "Dinas PUPR",
-    linkDetail: "/?page=detailLaporan&id=TDA-0012",
+    linkDetail: "/detailLaporan?id=TDA-0012",
   },
   {
     id: "2",
@@ -45,7 +45,7 @@ const DATA_LAPORAN_DEFAULT: LaporanItem[] = [
     slaTeks: "Sisa 5 jam",
     slaTipe: "mendekati",
     penanggungJawab: "Kec. Jatinangor",
-    linkDetail: "/?page=detailLaporan",
+    linkDetail: "/detailLaporan",
   },
   {
     id: "3",
@@ -57,7 +57,7 @@ const DATA_LAPORAN_DEFAULT: LaporanItem[] = [
     slaTeks: "Terlambat 3 jam",
     slaTipe: "terlambat",
     penanggungJawab: "DLH",
-    linkDetail: "/?page=detailLaporan&id=TDA-0021",
+    linkDetail: "/detailLaporan?id=TDA-0021",
   },
   {
     id: "4",
@@ -69,7 +69,7 @@ const DATA_LAPORAN_DEFAULT: LaporanItem[] = [
     slaTeks: "Sisa 3 hari",
     slaTipe: "aman",
     penanggungJawab: "Belum ditugaskan",
-    linkDetail: "/?page=detailLaporan&id=TDA-0025",
+    linkDetail: "/detailLaporan?id=TDA-0025",
   },
   {
     id: "5",
@@ -81,7 +81,7 @@ const DATA_LAPORAN_DEFAULT: LaporanItem[] = [
     slaTeks: "Selesai",
     slaTipe: "selesai",
     penanggungJawab: "Dinas PUPR",
-    linkDetail: "/?page=detailLaporan&id=TDA-0007",
+    linkDetail: "/detailLaporan?id=TDA-0007",
   },
 ];
 

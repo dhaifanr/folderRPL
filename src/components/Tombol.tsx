@@ -1,4 +1,5 @@
 import Link from "next/link";
+import React from "react";
 
 const VARIAN = {
   utama:
@@ -13,6 +14,17 @@ const UKURAN = {
   md: "h-12 px-6",
 };
 
+export type TombolProps = {
+  varian?: "utama" | "sekunder" | "teks";
+  ukuran?: "sm" | "md";
+  href?: string;
+  className?: string;
+  children: React.ReactNode;
+  disabled?: boolean;
+  type?: "button" | "submit" | "reset";
+  [key: string]: any;
+};
+
 /**
  * Tombol aksi (komponen Figma "Tombol").
  * Pakai `href` untuk navigasi (dirender sebagai Link), selain itu jadi <button>.
@@ -23,8 +35,10 @@ export default function Tombol({
   href,
   className = "",
   children,
+  type = "button",
+  disabled,
   ...props
-}) {
+}: TombolProps) {
   const kelas = `inline-flex shrink-0 items-center justify-center gap-2 rounded-sudut-md text-base leading-6 font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksi-utama disabled:cursor-not-allowed ${VARIAN[varian]} ${UKURAN[ukuran]} ${className}`;
 
   if (href) {
@@ -36,8 +50,9 @@ export default function Tombol({
   }
 
   return (
-    <button className={kelas} {...props}>
+    <button type={type} disabled={disabled} className={kelas} {...props}>
       {children}
     </button>
   );
 }
+

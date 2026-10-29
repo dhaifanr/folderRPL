@@ -3,7 +3,7 @@ import Tombol from "./Tombol";
 
 const MENU = [
   { kunci: "beranda", label: "Beranda", href: "/" },
-  { kunci: "peta", label: "Peta & Statistik", href: "/?page=petaLaporan" },
+  { kunci: "peta", label: "Peta & Statistik", href: "/petaLaporan" },
 ];
 
 /**

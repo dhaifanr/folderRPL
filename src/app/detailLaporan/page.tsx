@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "@/components/Header";
 import Tombol from "@/components/Tombol";
+
+export const metadata: Metadata = {
+  title: "Detail Laporan Publik · Tada! Tanggap Sumedang",
+  description:
+    "Detail penanganan dan status tindak lanjut laporan pengaduan publik.",
+};
 
 type RiwayatItem = {
   status: string;
@@ -73,7 +80,7 @@ export default function DetailLaporanPage({
           className="flex items-center gap-[8px] text-[14px] leading-[20px]"
         >
           <Link
-            href="/?page=petaLaporan"
+            href="/petaLaporan"
             className="font-medium text-[var(--brand-500)] transition-colors hover:underline"
           >
             Peta &amp; Statistik
@@ -242,7 +249,7 @@ export default function DetailLaporanPage({
 
               <div className="mt-2 flex flex-col gap-[12px] w-full">
                 <Tombol
-                  href="/?page=petaLaporan"
+                  href="/petaLaporan"
                   varian="sekunder"
                   className="w-full justify-center"
                 >

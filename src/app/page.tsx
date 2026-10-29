@@ -1,8 +1,10 @@
 import Image from "next/image";
+import PetaSebaran from "@/components/PetaSebaran";
 import Link from "next/link";
-import PetaLaporanPage from "./petaLaporan";
-import DetailLaporanPage from "./detailLaporan";
+import PetaLaporanPage from "./petaLaporan/page";
+import DetailLaporanPage from "./detailLaporan/page";
 import LaporanSayaPage from "./laporanSaya/page";
+import BuatLaporanPage from "./buatLaporan/page";
 
 const METRICS = [
   { label: "Laporan masuk bulan ini", value: "134" },
@@ -32,169 +34,8 @@ const WORKFLOW_STEPS = [
 
 function MapPreview() {
   return (
-    <div
-      className="relative h-[360px] w-full overflow-hidden rounded-[10px] border border-[var(--garis-default)] bg-[#ecefe7]"
-      data-name="Peta"
-    >
-      {/* River (Sungai) */}
-      <div className="absolute inset-[-1px_-1px_calc(86.11%+0.72px)_-1px]">
-        <div className="absolute inset-[-14%_-0.55%]">
-          <img
-            alt=""
-            className="block size-full max-w-none"
-            src="/assets/sungai.svg"
-          />
-        </div>
-      </div>
-
-      {/* Roads (Jalan) */}
-      <div className="absolute inset-[-1px_-1px_calc(88.89%+0.78px)_-1px]">
-        <div className="absolute inset-[-12.5%_-0.39%]">
-          <img
-            alt=""
-            className="block size-full max-w-none"
-            src="/assets/jalan-0.svg"
-          />
-        </div>
-      </div>
-      <div className="absolute inset-[-1px_calc(92.19%+0.84px)_-1px_-1px]">
-        <div className="absolute inset-[-1.11%_-4%]">
-          <img
-            alt=""
-            className="block size-full max-w-none"
-            src="/assets/jalan-1.svg"
-          />
-        </div>
-      </div>
-      <div className="absolute inset-[-1px_calc(87.5%+0.75px)_-1px_-1px]">
-        <div className="absolute inset-[-1.11%_-2.5%]">
-          <img
-            alt=""
-            className="block size-full max-w-none"
-            src="/assets/jalan-2.svg"
-          />
-        </div>
-      </div>
-      <div className="absolute inset-[-1px_-1px_calc(94.44%+0.89px)_-1px]">
-        <div className="absolute inset-[-10%_-0.16%]">
-          <img
-            alt=""
-            className="block size-full max-w-none"
-            src="/assets/jalan-3.svg"
-          />
-        </div>
-      </div>
-      <div className="absolute inset-[-1px_calc(93.75%+0.88px)_-1px_-1px]">
-        <div className="absolute inset-[-0.56%_-2.5%]">
-          <img
-            alt=""
-            className="block size-full max-w-none"
-            src="/assets/jalan-4.svg"
-          />
-        </div>
-      </div>
-      <div className="absolute inset-[-1px_-1px_calc(97.22%+0.94px)_-1px]">
-        <div className="absolute inset-[-20%_-0.16%]">
-          <img
-            alt=""
-            className="block size-full max-w-none"
-            src="/assets/jalan-5.svg"
-          />
-        </div>
-      </div>
-
-      {/* Report Markers (Titik laporan) */}
-      <Link
-        href="/?page=petaLaporan"
-        aria-label="Lihat titik laporan 1"
-        className="absolute left-[calc(50%-110px)] top-[calc(50%-75px)] size-[18px] -translate-x-1/2 -translate-y-1/2 transition-transform hover:scale-125"
-      >
-        <img
-          alt=""
-          className="block size-full max-w-none"
-          src="/assets/titik-0.svg"
-        />
-      </Link>
-      <Link
-        href="/?page=petaLaporan"
-        aria-label="Lihat titik laporan 2"
-        className="absolute left-[calc(50%+65px)] top-[calc(50%-20px)] size-[18px] -translate-x-1/2 -translate-y-1/2 transition-transform hover:scale-125"
-      >
-        <img
-          alt=""
-          className="block size-full max-w-none"
-          src="/assets/titik-1.svg"
-        />
-      </Link>
-      <Link
-        href="/?page=petaLaporan"
-        aria-label="Lihat titik laporan 3"
-        className="absolute left-[calc(50%-20px)] top-[calc(50%+20px)] size-[18px] -translate-x-1/2 -translate-y-1/2 transition-transform hover:scale-125"
-      >
-        <img
-          alt=""
-          className="block size-full max-w-none"
-          src="/assets/titik-2.svg"
-        />
-      </Link>
-      <Link
-        href="/?page=petaLaporan"
-        aria-label="Lihat titik laporan 4"
-        className="absolute left-[calc(50%+200px)] top-[calc(50%-85px)] size-[18px] -translate-x-1/2 -translate-y-1/2 transition-transform hover:scale-125"
-      >
-        <img
-          alt=""
-          className="block size-full max-w-none"
-          src="/assets/titik-3.svg"
-        />
-      </Link>
-      <Link
-        href="/?page=petaLaporan"
-        aria-label="Lihat titik laporan 5"
-        className="absolute left-[calc(50%-170px)] top-1/2 size-[18px] -translate-x-1/2 -translate-y-1/2 transition-transform hover:scale-125"
-      >
-        <img
-          alt=""
-          className="block size-full max-w-none"
-          src="/assets/titik-4.svg"
-        />
-      </Link>
-      <Link
-        href="/?page=petaLaporan"
-        aria-label="Lihat titik laporan 6"
-        className="absolute left-[calc(50%+150px)] top-[calc(50%+50px)] size-[18px] -translate-x-1/2 -translate-y-1/2 transition-transform hover:scale-125"
-      >
-        <img
-          alt=""
-          className="block size-full max-w-none"
-          src="/assets/titik-3.svg"
-        />
-      </Link>
-
-      {/* Zoom Controls */}
-      <div className="absolute right-[9px] top-[11px] flex flex-col overflow-hidden rounded-[8px] border border-[var(--garis-tegas)] bg-[var(--bg-permukaan)]">
-        <button
-          type="button"
-          aria-label="Perbesar peta"
-          className="flex size-[32px] items-center justify-center text-[16px] font-semibold leading-[24px] text-[var(--teks-utama)] hover:bg-[var(--bg-lembut)]"
-        >
-          +
-        </button>
-        <button
-          type="button"
-          aria-label="Perkecil peta"
-          className="flex size-[32px] items-center justify-center border-t border-[var(--garis-default)] text-[16px] font-semibold leading-[24px] text-[var(--teks-utama)] hover:bg-[var(--bg-lembut)]"
-        >
-          −
-        </button>
-      </div>
-
-      {/* Attribution */}
-      <div className="absolute bottom-0 right-0 bg-[var(--bg-permukaan)] px-[6px] py-[2px]">
-        <p className="text-[12px] font-medium leading-[16px] text-[var(--teks-sekunder)]">
-          © OpenStreetMap
-        </p>
-      </div>
+    <div className="w-full">
+      <PetaSebaran className="h-[380px] w-full" zoom={14} />
     </div>
   );
 }
@@ -213,6 +54,9 @@ export default async function HomePage({
   }
   if (page === "laporanSaya") {
     return <LaporanSayaPage />;
+  }
+  if (page === "buatLaporan") {
+    return <BuatLaporanPage />;
   }
 
   return (
@@ -308,7 +152,7 @@ export default async function HomePage({
                 Beranda
               </Link>
               <Link
-                href="/?page=petaLaporan"
+                href="/petaLaporan"
                 className="flex h-full items-center px-[12px] text-[16px] font-medium leading-[24px] text-[var(--teks-di-brand)] transition-colors hover:text-[var(--brand-500)]"
               >
                 Peta &amp; Statistik
@@ -356,7 +200,7 @@ export default async function HomePage({
                 Buat laporan
               </Link>
               <Link
-                href="/?page=petaLaporan"
+                href="/petaLaporan"
                 className="flex h-[48px] items-center justify-center rounded-[10px] border border-[var(--garis-default)] bg-white/15 px-[24px] text-[16px] font-semibold leading-[24px] text-[var(--teks-di-brand)] backdrop-blur-[4px] transition-colors hover:bg-white/25"
               >
                 Lihat peta laporan
