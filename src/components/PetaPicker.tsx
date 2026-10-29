@@ -14,6 +14,8 @@ const KECAMATAN_COORDS: Record<string, [number, number]> = {
   Jatinangor: [-6.9312, 107.7735],
   Cimanggung: [-6.9691, 107.8183],
   Tanjungsari: [-6.9048, 107.8032],
+  "Sumedang Selatan": [-6.8584, 107.9221],
+  "Sumedang Utara": [-6.8453, 107.9248],
 };
 
 export default function PetaPicker({
@@ -39,8 +41,11 @@ export default function PetaPicker({
       const L = (await import("leaflet")).default;
       if (isCancelled || !containerRef.current) return;
 
+      const validLat = typeof lat === "number" && !isNaN(lat) ? lat : -6.9312;
+      const validLng = typeof lng === "number" && !isNaN(lng) ? lng : 107.7735;
+
       const map = L.map(containerRef.current, {
-        center: [lat, lng],
+        center: [validLat, validLng],
         zoom: 15,
         zoomControl: false,
       });
@@ -59,8 +64,8 @@ export default function PetaPicker({
 
       // Pin Merah Draggable
       const pinHtml = `
-        <div style="position: relative; display: flex; flex-direction: column; align-items: center; cursor: grab;">
-          <div style="background-color: #dc2626; width: 32px; height: 32px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(220,38,38,0.5); border: 2.5px solid #ffffff;">
+        <div style="position: relative; display: flex; flex-direction: column; align-items: center; cursor: grab; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));">
+          <div style="background-color: #dc2626; width: 32px; height: 32px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; border: 2.5px solid #ffffff;">
             <div style="width: 10px; height: 10px; background-color: #ffffff; border-radius: 50%; transform: rotate(45deg);"></div>
           </div>
           <div style="position: absolute; bottom: -8px; width: 14px; height: 5px; background: rgba(15,23,42,0.3); border-radius: 50%; filter: blur(1px);"></div>
@@ -74,7 +79,7 @@ export default function PetaPicker({
         iconAnchor: [16, 36],
       });
 
-      const marker = L.marker([lat, lng], {
+      const marker = L.marker([validLat, validLng], {
         icon: customPin,
         draggable: true,
       }).addTo(map);
@@ -94,6 +99,11 @@ export default function PetaPicker({
         onChange({ lat: clickLat, lng: clickLng });
       });
 
+      // Invalidate size agar ukuran kontainer Leaflet terhitung sempurna
+      setTimeout(() => {
+        map.invalidateSize();
+      }, 150);
+
       setIsLoaded(true);
     }
 
@@ -107,6 +117,16 @@ export default function PetaPicker({
       }
     };
   }, []);
+
+  // Update posisi marker jika lat/lng dari props berubah dari luar
+  useEffect(() => {
+    if (!isLoaded || !markerRef.current || !mapInstanceRef.current) return;
+    const current = markerRef.current.getLatLng();
+    if (Math.abs(current.lat - lat) > 0.0001 || Math.abs(current.lng - lng) > 0.0001) {
+      markerRef.current.setLatLng([lat, lng]);
+      mapInstanceRef.current.panTo([lat, lng]);
+    }
+  }, [lat, lng, isLoaded]);
 
   // Update posisi peta saat kecamatan berganti
   useEffect(() => {
@@ -165,7 +185,7 @@ export default function PetaPicker({
           type="button"
           onClick={handleGunakanLokasiSaatIni}
           disabled={lokasiLoading}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--garis-tegas)] bg-white/95 px-3 py-1.5 text-xs font-semibold text-[var(--teks-utama)] shadow-md backdrop-blur-xs transition-colors hover:bg-white disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--garis-tegas)] bg-white/95 px-3 py-1.5 text-xs font-semibold text-[var(--teks-utama)] shadow-md backdrop-blur-xs transition-colors hover:bg-white disabled:opacity-50 cursor-pointer"
         >
           <svg className="size-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -176,9 +196,8 @@ export default function PetaPicker({
       </div>
 
       <div className="absolute bottom-2 left-2 z-[1000] rounded-md bg-white/95 px-2.5 py-1 text-xs font-medium text-[var(--teks-sekunder)] shadow-sm backdrop-blur-xs border border-slate-200">
-        Titik Laporan: <span className="font-semibold text-[var(--teks-utama)]">{lat.toFixed(5)}, {lng.toFixed(5)}</span>
+        Titik Laporan: <span className="font-semibold text-[var(--teks-utama)]">{(lat || -6.9312).toFixed(5)}, {(lng || 107.7735).toFixed(5)}</span>
       </div>
     </div>
   );
 }
-

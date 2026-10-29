@@ -111,13 +111,10 @@ export async function POST(request) {
 
     if (errInsert) {
       console.error("[Buat Laporan] Supabase error:", errInsert.message);
-      // Tetap kembalikan respon sukses simulasi jika foreign key atau RLS membatasi
-      const kodeMock = `#TDA-00${Math.floor(Math.random() * 90) + 10}`;
-      return NextResponse.json({
-        success: true,
-        kode: kodeMock,
-        message: "Laporan berhasil dikirim.",
-      });
+      return NextResponse.json(
+        { message: `Gagal menyimpan laporan ke database: ${errInsert.message}` },
+        { status: 500 }
+      );
     }
 
     const kodeLaporan = `#TDA-${String(laporanBaru.id_laporan).padStart(4, "0")}`;
@@ -153,6 +150,114 @@ export async function POST(request) {
       { message: "Terjadi kesalahan pada server saat mengirim laporan." },
       { status: 500 }
     );
+  }
+}
+
+export async function GET(request) {
+  try {
+    const sessionCookie = request.cookies.get("tada_session");
+    let idPelapor = null;
+
+    if (sessionCookie?.value) {
+      try {
+        const session = JSON.parse(sessionCookie.value);
+        if (session.id_pengguna) idPelapor = session.id_pengguna;
+      } catch {
+        // Abaikan
+      }
+    }
+
+    // Ambil data laporan dari Supabase
+    let query = supabase
+      .from("laporan")
+      .select("*")
+      .order("id_laporan", { ascending: false });
+
+    // Jika pengguna login, ambil laporan murni miliknya
+    if (idPelapor) {
+      query = query.eq("id_pelapor", idPelapor);
+    }
+
+    let { data: laporanList, error } = await query;
+
+    if (error) {
+      console.error("[GET /api/laporan] Supabase error:", error.message);
+      return NextResponse.json({ success: false, data: [] }, { status: 500 });
+    }
+
+    // Ambil kategori dan wilayah untuk label tampilan
+    const { data: katList } = await supabase
+      .from("kategori_laporan")
+      .select("id_kategori, nama_kategori");
+    const { data: wilList } = await supabase
+      .from("wilayah")
+      .select("id_wilayah, nama_wilayah");
+
+    const katMap = {};
+    katList?.forEach((k) => {
+      katMap[k.id_kategori] = k.nama_kategori;
+    });
+
+    const wilMap = {};
+    wilList?.forEach((w) => {
+      wilMap[w.id_wilayah] = w.nama_wilayah;
+    });
+
+    const formatted = (laporanList || []).map((row) => {
+      const kode = `#TDA-${String(row.id_laporan).padStart(4, "0")}`;
+      const katNama = katMap[row.id_kategori] || "Lainnya";
+      const wilNama = wilMap[row.id_wilayah] || "Sumedang";
+
+      let statusLabel = "Menunggu Verifikasi";
+      if (row.status === "diproses") statusLabel = "Diproses";
+      else if (row.status === "ditangani") statusLabel = "Menunggu Konfirmasi";
+      else if (row.status === "tereskalasi") statusLabel = "Tereskalasi";
+      else if (row.status === "selesai") statusLabel = "Selesai";
+      else if (row.status === "ditolak") statusLabel = "Ditolak";
+
+      let slaTipe = "aman";
+      let slaTeks = "Sisa 2 hari";
+
+      if (row.status === "selesai") {
+        slaTipe = "selesai";
+        slaTeks = "Selesai";
+      } else if (row.tenggat_sla) {
+        const sisaMs = new Date(row.tenggat_sla).getTime() - Date.now();
+        const sisaJam = Math.round(sisaMs / (1000 * 60 * 60));
+        if (sisaJam < 0) {
+          slaTipe = "terlambat";
+          slaTeks = `Terlambat ${Math.abs(sisaJam)} jam`;
+        } else if (sisaJam <= 24) {
+          slaTipe = "mendekati";
+          slaTeks = `Sisa ${Math.max(1, sisaJam)} jam`;
+        } else {
+          const sisaHari = Math.max(1, Math.round(sisaJam / 24));
+          slaTipe = "aman";
+          slaTeks = `Sisa ${sisaHari} hari`;
+        }
+      }
+
+      return {
+        id: String(row.id_laporan),
+        kode,
+        judul: row.judul,
+        kategori: katNama,
+        kecamatan: wilNama,
+        status: statusLabel,
+        slaTeks,
+        slaTipe,
+        lat: Number(row.latitude) || -6.9328,
+        lng: Number(row.longitude) || 107.7745,
+        alamat: row.alamat_deskriptif || undefined,
+        penanggungJawab: row.id_petugas ? "Petugas Dinas" : "Belum ditugaskan",
+        linkDetail: `/detailLaporan?id=${row.id_laporan}`,
+      };
+    });
+
+    return NextResponse.json({ success: true, data: formatted });
+  } catch (err) {
+    console.error("[GET /api/laporan] Unexpected error:", err);
+    return NextResponse.json({ success: false, data: [] }, { status: 500 });
   }
 }
 

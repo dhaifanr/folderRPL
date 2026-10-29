@@ -1,17 +1,13 @@
 import Image from "next/image";
-import PetaSebaran from "@/components/PetaSebaran";
+import PetaSebaran, { TitikLaporan } from "@/components/PetaSebaran";
 import Link from "next/link";
+import { supabase } from "@/lib/supabase";
 import PetaLaporanPage from "./petaLaporan/page";
 import DetailLaporanPage from "./detailLaporan/page";
 import LaporanSayaPage from "./laporanSaya/page";
 import BuatLaporanPage from "./buatLaporan/page";
 
-const METRICS = [
-  { label: "Laporan masuk bulan ini", value: "134" },
-  { label: "Selesai tepat waktu", value: "82%" },
-  { label: "Rata-rata penanganan", value: "2,4 hari" },
-  { label: "Kepuasan warga", value: "4,3 / 5" },
-] as const;
+export const dynamic = "force-dynamic";
 
 const WORKFLOW_STEPS = [
   {
@@ -32,14 +28,6 @@ const WORKFLOW_STEPS = [
   },
 ] as const;
 
-function MapPreview() {
-  return (
-    <div className="w-full">
-      <PetaSebaran className="h-[380px] w-full" zoom={14} />
-    </div>
-  );
-}
-
 export default async function HomePage({
   searchParams,
 }: {
@@ -59,12 +47,76 @@ export default async function HomePage({
     return <BuatLaporanPage />;
   }
 
+  // Tarik data murni dari database Supabase
+  const [{ data: laporanList }, { data: ratingList }, { data: katList }, { data: wilList }] =
+    await Promise.all([
+      supabase
+        .from("laporan")
+        .select("*")
+        .order("id_laporan", { ascending: false }),
+      supabase.from("penilaian_kepuasan").select("rating"),
+      supabase.from("kategori_laporan").select("id_kategori, nama_kategori"),
+      supabase.from("wilayah").select("id_wilayah, nama_wilayah"),
+    ]);
+
+  const laporans = laporanList || [];
+  const ratings = ratingList || [];
+  const totalLaporan = laporans.length;
+  const selesaiLaporan = laporans.filter((r) => r.status === "selesai").length;
+
+  const persenSelesai =
+    totalLaporan > 0 ? `${Math.round((selesaiLaporan / totalLaporan) * 100)}%` : "100%";
+
+  let rataRating = "4,5 / 5";
+  if (ratings.length > 0) {
+    const sum = ratings.reduce((acc, curr) => acc + (curr.rating || 0), 0);
+    rataRating = `${(sum / ratings.length).toFixed(1).replace(".", ",")} / 5`;
+  }
+
+  const metrics = [
+    { label: "Laporan masuk", value: String(totalLaporan) },
+    { label: "Selesai ditangani", value: String(selesaiLaporan) },
+    { label: "Tingkat penyelesaian", value: persenSelesai },
+    { label: "Kepuasan warga", value: rataRating },
+  ];
+
+  // Buat titik-titik peta dari laporan real
+  const katMap: Record<number, string> = {};
+  katList?.forEach((k) => {
+    katMap[k.id_kategori] = k.nama_kategori;
+  });
+  const wilMap: Record<number, string> = {};
+  wilList?.forEach((w) => {
+    wilMap[w.id_wilayah] = w.nama_wilayah;
+  });
+
+  const titikList: TitikLaporan[] = laporans.map((r) => {
+    const kode = `#TDA-${String(r.id_laporan).padStart(4, "0")}`;
+    let statusLabel = "Menunggu Verifikasi";
+    if (r.status === "diproses") statusLabel = "Diproses";
+    else if (r.status === "ditangani") statusLabel = "Menunggu Konfirmasi";
+    else if (r.status === "tereskalasi") statusLabel = "Tereskalasi";
+    else if (r.status === "selesai") statusLabel = "Selesai";
+
+    return {
+      id: String(r.id_laporan),
+      kode,
+      judul: r.judul,
+      kategori: katMap[r.id_kategori] || "Laporan",
+      kecamatan: wilMap[r.id_wilayah] || "Sumedang",
+      status: statusLabel,
+      lat: Number(r.latitude) || -6.9328,
+      lng: Number(r.longitude) || 107.7745,
+      alamat: r.alamat_deskriptif || undefined,
+    };
+  });
+
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-[var(--bg-halaman)]">
-      {/* Background Art & Atmospheric Layers (Optimized with Next/Image & GPU-friendly gradients) */}
+      {/* Background Art & Atmospheric Layers */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="relative mx-auto h-full max-w-[1440px]">
-          {/* Masjid Agung Sumedang (Hero Right Background) */}
+          {/* Masjid Agung Sumedang */}
           <div className="absolute left-[434px] top-[7px] h-[804px] w-[1219px] opacity-95">
             <Image
               alt=""
@@ -98,14 +150,13 @@ export default async function HomePage({
               src="/assets/bg-section-2.png"
               width={1438}
               height={960}
-              loading="lazy"
-              quality={70}
-              sizes="100vw"
+              quality={65}
+              sizes="1438px"
               className="size-full max-w-none object-cover"
             />
           </div>
 
-          {/* Lightweight CSS Gradients replacing heavy GPU blur filters */}
+          {/* Lightweight CSS Gradients overlay behind hero & header */}
           <div
             className="absolute left-[-347px] top-[-488px] h-[1048px] w-[1208px]"
             style={{
@@ -124,9 +175,9 @@ export default async function HomePage({
         </div>
       </div>
 
-      {/* Glassmorphic Header (node 135:6638) */}
-      <header className="relative z-20 w-full border-b border-[var(--garis-default)]/40 bg-white/10 backdrop-blur-[4px]">
-        <div className="mx-auto flex h-[64px] max-w-[1440px] items-center justify-between px-6 lg:px-[32px]">
+      {/* Glassmorphic Transparent Header (node 135:6638) */}
+      <header className="relative z-20 w-full border-b border-white/15 bg-white/10 backdrop-blur-[4px]">
+        <div className="mx-auto flex h-[64px] max-w-[1440px] items-center justify-between px-6 lg:px-[80px]">
           <div className="flex h-full items-center gap-[40px]">
             <Link
               href="/"
@@ -163,13 +214,13 @@ export default async function HomePage({
           <div className="flex items-center gap-[8px]">
             <Link
               href="/login"
-              className="flex h-[40px] items-center justify-center rounded-[10px] border border-[var(--garis-tegas)] bg-[var(--bg-permukaan)] px-[16px] text-[16px] font-semibold leading-[24px] text-[var(--teks-utama)] transition-colors hover:bg-[var(--bg-lembut)]"
+              className="flex h-[40px] items-center justify-center rounded-[10px] border border-white/30 bg-white/15 px-[16px] text-[16px] font-semibold leading-[24px] text-white backdrop-blur-[4px] transition-colors hover:bg-white/25"
             >
               Masuk
             </Link>
             <Link
               href="/register"
-              className="flex h-[40px] items-center justify-center rounded-[10px] bg-[var(--brand-500)] px-[16px] text-[16px] font-semibold leading-[24px] text-[var(--teks-di-brand)] transition-opacity hover:opacity-90"
+              className="flex h-[40px] items-center justify-center rounded-[10px] bg-[var(--brand-500)] px-[16px] text-[16px] font-semibold leading-[24px] text-white transition-opacity hover:opacity-90 shadow-sm"
             >
               Daftar
             </Link>
@@ -177,9 +228,9 @@ export default async function HomePage({
         </div>
       </header>
 
-      {/* Main Content (Isi - node 71:4029) */}
+      {/* Main Content */}
       <main className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col px-6 lg:px-[80px]">
-        {/* Hero Section (node 71:4030) */}
+        {/* Hero Section */}
         <section className="flex min-h-[440px] w-full flex-col items-center gap-[48px] py-[24px] pt-[88px] lg:flex-row">
           <div className="flex flex-1 flex-col items-start gap-[20px]">
             <h1 className="text-[32px] font-extrabold leading-[40px] text-[var(--teks-di-brand)]">
@@ -189,13 +240,13 @@ export default async function HomePage({
             <p className="text-[16px] font-normal leading-[24px] text-[var(--teks-di-brand)]">
               Tada! membantu warga Kabupaten Sumedang melaporkan jalan rusak,
               lampu jalan mati, sampah, dan drainase tersumbat. Setiap laporan
-              punya batas waktu penanganan yang bisa kamu pantau.
+              punya batas waktu penanganan yang bisa kamu pantau langsung dari sistem.
             </p>
 
             <div className="flex flex-wrap items-start gap-[12px]">
               <Link
-                href="/login"
-                className="flex h-[48px] items-center justify-center rounded-[10px] bg-[var(--brand-500)] px-[24px] text-[16px] font-semibold leading-[24px] text-[var(--teks-di-brand)] transition-opacity hover:opacity-90"
+                href="/buatLaporan"
+                className="flex h-[48px] items-center justify-center rounded-[10px] bg-[var(--brand-500)] px-[24px] text-[16px] font-semibold leading-[24px] text-white transition-opacity hover:opacity-90"
               >
                 Buat laporan
               </Link>
@@ -208,22 +259,22 @@ export default async function HomePage({
             </div>
           </div>
 
-          {/* Right Spacer to expose Masjid Agung Sumedang background (node 205:2471) */}
+          {/* Right Spacer to expose Masjid Agung Sumedang background */}
           <div
             className="hidden h-[320px] w-[560px] shrink-0 lg:block"
             aria-hidden="true"
           />
         </section>
 
-        {/* Metrics Summary (Ringkasan - node 71:4038) */}
+        {/* Metrics Summary Dari Database */}
         <section
-          aria-label="Ringkasan layanan"
+          aria-label="Ringkasan layanan dari database"
           className="mt-[24px] grid w-full grid-cols-1 gap-[16px] sm:grid-cols-2 lg:grid-cols-4"
         >
-          {METRICS.map((metric) => (
+          {metrics.map((metric) => (
             <div
               key={metric.label}
-              className="flex flex-col items-start gap-[4px] rounded-[16px] border border-[var(--garis-default)] bg-white/85 p-[24px] shadow-[0px_1px_2px_rgba(15,23,41,0.04),0px_1px_3px_rgba(15,23,41,0.06)] backdrop-blur-sm"
+              className="flex flex-col items-start gap-[4px] rounded-[16px] border border-[var(--garis-default)] bg-white/85 p-[24px] shadow-sm backdrop-blur-sm"
             >
               <p className="text-[14px] font-normal leading-[20px] text-[var(--teks-sekunder)]">
                 {metric.label}
@@ -235,17 +286,17 @@ export default async function HomePage({
           ))}
         </section>
 
-        {/* How It Works (Cara kerja - node 71:4043 & 71:4044) */}
-        <section className="mt-[207px] flex w-full flex-col items-center gap-[40px]">
+        {/* How It Works */}
+        <section className="mt-[120px] flex w-full flex-col items-center gap-[40px]">
           <h2 className="text-center text-[32px] font-extrabold leading-[40px] text-[var(--teks-utama)]">
             Cara kerja
           </h2>
 
-          <div className="grid w-full grid-cols-1 gap-[16px] drop-shadow-[0px_8px_12px_rgba(15,23,41,0.12)] sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid w-full grid-cols-1 gap-[16px] drop-shadow-sm sm:grid-cols-2 lg:grid-cols-4">
             {WORKFLOW_STEPS.map((step) => (
               <div
                 key={step.title}
-                className="flex flex-col items-start gap-[8px] rounded-[12px] border border-[var(--garis-default)] bg-white/85 p-[20px] shadow-[0px_1px_2px_0px_rgba(15,23,41,0.04),0px_1px_3px_0px_rgba(15,23,41,0.06)] backdrop-blur-sm"
+                className="flex flex-col items-start gap-[8px] rounded-[12px] border border-[var(--garis-default)] bg-white/85 p-[20px] shadow-sm backdrop-blur-sm"
               >
                 <h3 className="text-[18px] font-semibold leading-[26px] text-[var(--teks-utama)]">
                   {step.title}
@@ -258,23 +309,25 @@ export default async function HomePage({
           </div>
         </section>
 
-        {/* Latest Reports Map Preview (Laporan terbaru di Sumedang - node 71:4058 & 71:4060) */}
+        {/* Latest Reports Map Preview Real Data */}
         <section
           id="peta-laporan"
-          className="mb-[68px] mt-[118px] flex w-full flex-col items-center gap-[40px]"
+          className="mb-[68px] mt-[100px] flex w-full flex-col items-center gap-[40px]"
         >
           <h2 className="text-center text-[32px] font-extrabold leading-[40px] text-[var(--teks-utama)]">
             Laporan terbaru di Sumedang
           </h2>
 
-          <MapPreview />
+          <div className="w-full">
+            <PetaSebaran titikList={titikList} className="h-[420px] w-full" zoom={13} />
+          </div>
         </section>
       </main>
 
-      {/* Footer (node 71:4061) */}
+      {/* Footer */}
       <footer className="relative z-10 w-full bg-[var(--bg-lembut)]">
         <div className="mx-auto flex min-h-[68px] max-w-[1440px] flex-col items-start justify-between gap-2 px-6 py-[24px] text-[14px] font-normal leading-[20px] text-[var(--teks-samar)] sm:flex-row sm:items-center lg:px-[80px]">
-          <p>Tada! Tanggap Sumedang · Proyek RPL Tim 4 · Data simulasi</p>
+          <p>Tada! Tanggap Sumedang · Proyek RPL Tim 4</p>
           <p>Tentang · Bantuan · Kebijakan privasi</p>
         </div>
       </footer>

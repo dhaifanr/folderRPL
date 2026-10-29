@@ -80,3 +80,15 @@ body {
   color: var(--teks-utama);
   font-family: var(--font-jakarta), Arial, Helvetica, sans-serif;
 }
+
+/* Fix Leaflet custom divIcon in Tailwind CSS */
+.leaflet-div-icon,
+.custom-tada-pin,
+.custom-picker-pin {
+  background: transparent !important;
+  border: none !important;
+}
+
+.leaflet-container img {
+  max-width: none !important;
+}

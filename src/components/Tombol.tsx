@@ -7,6 +7,7 @@ const VARIAN = {
   sekunder:
     "bg-bg-permukaan border border-garis-tegas text-teks-utama hover:bg-bg-halaman",
   teks: "text-teks-brand hover:underline",
+  bahaya: "bg-red-600 text-white hover:bg-red-700 disabled:opacity-60",
 };
 
 const UKURAN = {
@@ -15,7 +16,7 @@ const UKURAN = {
 };
 
 export type TombolProps = {
-  varian?: "utama" | "sekunder" | "teks";
+  varian?: "utama" | "sekunder" | "teks" | "bahaya";
   ukuran?: "sm" | "md";
   href?: string;
   className?: string;

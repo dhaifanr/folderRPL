@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import HeaderWarga from "@/components/HeaderWarga";
 
@@ -22,85 +22,71 @@ export type LaporanItem = {
   linkDetail: string;
 };
 
-const DATA_LAPORAN_DEFAULT: LaporanItem[] = [
-  {
-    id: "1",
-    kode: "#TDA-0012",
-    judul: "Jalan berlubang di depan SDN Cibeusi",
-    kategori: "Jalan Rusak",
-    kecamatan: "Jatinangor",
-    status: "Menunggu Konfirmasi",
-    slaTeks: "Sisa 2 hari",
-    slaTipe: "aman",
-    penanggungJawab: "Dinas PUPR",
-    linkDetail: "/detailLaporan?id=TDA-0012",
-  },
-  {
-    id: "2",
-    kode: "#TDA-0018",
-    judul: "Lampu jalan mati di Jl. Raya Jatinangor",
-    kategori: "Penerangan Jalan",
-    kecamatan: "Jatinangor",
-    status: "Diproses",
-    slaTeks: "Sisa 5 jam",
-    slaTipe: "mendekati",
-    penanggungJawab: "Kec. Jatinangor",
-    linkDetail: "/detailLaporan",
-  },
-  {
-    id: "3",
-    kode: "#TDA-0021",
-    judul: "Sampah menumpuk di Pasar Tanjungsari",
-    kategori: "Kebersihan",
-    kecamatan: "Tanjungsari",
-    status: "Tereskalasi",
-    slaTeks: "Terlambat 3 jam",
-    slaTipe: "terlambat",
-    penanggungJawab: "DLH",
-    linkDetail: "/detailLaporan?id=TDA-0021",
-  },
-  {
-    id: "4",
-    kode: "#TDA-0025",
-    judul: "Saluran air tersumbat di Desa Sayang",
-    kategori: "Drainase",
-    kecamatan: "Jatinangor",
-    status: "Menunggu Verifikasi",
-    slaTeks: "Sisa 3 hari",
-    slaTipe: "aman",
-    penanggungJawab: "Belum ditugaskan",
-    linkDetail: "/detailLaporan?id=TDA-0025",
-  },
-  {
-    id: "5",
-    kode: "#TDA-0007",
-    judul: "Pohon tumbang di Jl. Cikeruh",
-    kategori: "Jalan Rusak",
-    kecamatan: "Jatinangor",
-    status: "Selesai",
-    slaTeks: "Selesai",
-    slaTipe: "selesai",
-    penanggungJawab: "Dinas PUPR",
-    linkDetail: "/detailLaporan?id=TDA-0007",
-  },
-];
-
 type Props = {
   namaPengguna?: string;
   peranPengguna?: string;
+  initialLaporan?: LaporanItem[];
 };
 
 export default function LaporanSayaClient({
-  namaPengguna = "Renadi Wilantara",
+  namaPengguna = "Warga",
   peranPengguna = "Warga",
+  initialLaporan = [],
 }: Props) {
+  // Hanya gunakan data murni dari database (tidak ada data hardcoded)
+  const [daftarLaporan, setDaftarLaporan] = useState<LaporanItem[]>(initialLaporan);
+
   const [cari, setCari] = useState("");
   const [filterStatus, setFilterStatus] = useState("Semua status");
   const [filterKategori, setFilterKategori] = useState("Semua kategori");
   const [filterKecamatan, setFilterKecamatan] = useState("Semua kecamatan");
 
+  // Tarik data terbaru dari API saat client mount untuk update otomatis
+  useEffect(() => {
+    let aktif = true;
+    async function muatLaporanTerbaru() {
+      try {
+        const res = await fetch("/api/laporan");
+        if (!res.ok) return;
+        const resJson = await res.json();
+        if (aktif && resJson.success && Array.isArray(resJson.data)) {
+          setDaftarLaporan(resJson.data);
+        }
+      } catch {
+        // Biarkan data awal jika fetch gagal
+      }
+    }
+    muatLaporanTerbaru();
+    return () => {
+      aktif = false;
+    };
+  }, []);
+
+  // Hitung jumlah laporan menunggu konfirmasi
+  const jumlahMenungguKonfirmasi = useMemo(() => {
+    return daftarLaporan.filter((l) => l.status === "Menunggu Konfirmasi").length;
+  }, [daftarLaporan]);
+
+  // Daftar opsi Kategori dinamis dari database
+  const opsiKategori = useMemo(() => {
+    const setKat = new Set<string>(["Semua kategori"]);
+    daftarLaporan.forEach((l) => {
+      if (l.kategori) setKat.add(l.kategori);
+    });
+    return Array.from(setKat);
+  }, [daftarLaporan]);
+
+  // Daftar opsi Kecamatan dinamis dari database
+  const opsiKecamatan = useMemo(() => {
+    const setKec = new Set<string>(["Semua kecamatan"]);
+    daftarLaporan.forEach((l) => {
+      if (l.kecamatan) setKec.add(l.kecamatan);
+    });
+    return Array.from(setKec);
+  }, [daftarLaporan]);
+
   const hasilFilter = useMemo(() => {
-    return DATA_LAPORAN_DEFAULT.filter((item) => {
+    return daftarLaporan.filter((item) => {
       // Filter teks cari (judul / kode)
       if (cari.trim()) {
         const query = cari.toLowerCase();
@@ -115,20 +101,22 @@ export default function LaporanSayaClient({
       // Filter kategori
       if (
         filterKategori !== "Semua kategori" &&
-        item.kategori !== filterKategori
+        item.kategori.toLowerCase() !== filterKategori.toLowerCase() &&
+        !item.kategori.toLowerCase().includes(filterKategori.toLowerCase())
       ) {
         return false;
       }
       // Filter kecamatan
       if (
         filterKecamatan !== "Semua kecamatan" &&
-        item.kecamatan !== filterKecamatan
+        item.kecamatan.toLowerCase() !== filterKecamatan.toLowerCase() &&
+        !item.kecamatan.toLowerCase().includes(filterKecamatan.toLowerCase())
       ) {
         return false;
       }
       return true;
     });
-  }, [cari, filterStatus, filterKategori, filterKecamatan]);
+  }, [daftarLaporan, cari, filterStatus, filterKategori, filterKecamatan]);
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg-brand-lembut)]">
@@ -147,7 +135,7 @@ export default function LaporanSayaClient({
               Laporan saya
             </h1>
             <p className="text-[16px] font-normal leading-[24px] text-[var(--teks-sekunder)]">
-              5 laporan · 1 menunggu konfirmasi kamu
+              {daftarLaporan.length} laporan · {jumlahMenungguKonfirmasi} menunggu konfirmasi kamu
             </p>
           </div>
 
@@ -228,11 +216,11 @@ export default function LaporanSayaClient({
                 onChange={(e) => setFilterKategori(e.target.value)}
                 className="h-[50px] w-full appearance-none rounded-[10px] border border-[var(--garis-tegas)] bg-[var(--bg-permukaan)] pl-4 pr-10 text-[16px] text-[var(--teks-utama)] focus:border-[var(--brand-500)] focus:outline-none"
               >
-                <option value="Semua kategori">Semua kategori</option>
-                <option value="Jalan Rusak">Jalan Rusak</option>
-                <option value="Penerangan Jalan">Penerangan Jalan</option>
-                <option value="Kebersihan">Kebersihan</option>
-                <option value="Drainase">Drainase</option>
+                {opsiKategori.map((kat) => (
+                  <option key={kat} value={kat}>
+                    {kat}
+                  </option>
+                ))}
               </select>
               <img
                 alt=""
@@ -258,10 +246,11 @@ export default function LaporanSayaClient({
                 onChange={(e) => setFilterKecamatan(e.target.value)}
                 className="h-[50px] w-full appearance-none rounded-[10px] border border-[var(--garis-tegas)] bg-[var(--bg-permukaan)] pl-4 pr-10 text-[16px] text-[var(--teks-utama)] focus:border-[var(--brand-500)] focus:outline-none"
               >
-                <option value="Semua kecamatan">Semua kecamatan</option>
-                <option value="Jatinangor">Jatinangor</option>
-                <option value="Cimanggung">Cimanggung</option>
-                <option value="Tanjungsari">Tanjungsari</option>
+                {opsiKecamatan.map((kec) => (
+                  <option key={kec} value={kec}>
+                    {kec}
+                  </option>
+                ))}
               </select>
               <img
                 alt=""
@@ -273,10 +262,13 @@ export default function LaporanSayaClient({
           </div>
         </section>
 
-        {/* Tabel Laporan Saya (node 71:4208) */}
-        <section className="w-full overflow-hidden rounded-[12px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] shadow-sm">
+        {/* Tabel Laporan Saya (node 71:4213) */}
+        <section
+          aria-label="Daftar tabel laporan"
+          className="overflow-hidden rounded-[16px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] shadow-sm"
+        >
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[960px] border-collapse text-left">
+            <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="h-12 border-b border-[var(--garis-default)] bg-slate-50/70 text-[14px] font-semibold text-[var(--teks-sekunder)]">
                   <th className="px-4 py-3 w-[140px]">Kode</th>
@@ -292,9 +284,41 @@ export default function LaporanSayaClient({
                   <tr>
                     <td
                       colSpan={6}
-                      className="px-4 py-12 text-center text-[var(--teks-sekunder)]"
+                      className="px-4 py-16 text-center text-[var(--teks-sekunder)]"
                     >
-                      Tidak ada laporan yang sesuai dengan filter.
+                      <div className="flex flex-col items-center justify-center gap-3">
+                        <div className="flex size-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                          <svg
+                            className="size-6"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                            />
+                          </svg>
+                        </div>
+                        <p className="text-[16px] font-medium text-[var(--teks-utama)]">
+                          Belum ada laporan yang sesuai.
+                        </p>
+                        <p className="text-[14px] text-[var(--teks-sekunder)] max-w-sm">
+                          {daftarLaporan.length === 0
+                            ? "Anda belum mengirimkan laporan pengaduan ke Tada! Tanggap Sumedang."
+                            : "Ubah kata kunci pencarian atau sesuaikan opsi filter di atas."}
+                        </p>
+                        {daftarLaporan.length === 0 && (
+                          <Link
+                            href="/buatLaporan"
+                            className="mt-2 inline-flex h-10 items-center justify-center rounded-[8px] bg-[var(--brand-500)] px-4 text-[14px] font-semibold text-white shadow-sm hover:bg-blue-600"
+                          >
+                            Buat Laporan Sekarang
+                          </Link>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ) : (
@@ -353,7 +377,7 @@ export default function LaporanSayaClient({
         {/* Baris Pagination (node 71:4260) */}
         <section className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[14px] leading-5 text-[var(--teks-sekunder)]">
-            Menampilkan 1–{hasilFilter.length} dari {hasilFilter.length} laporan
+            Menampilkan {hasilFilter.length > 0 ? 1 : 0}–{hasilFilter.length} dari {hasilFilter.length} laporan
           </p>
 
           <div className="flex items-center gap-3">
@@ -485,4 +509,3 @@ function SlaBadge({
     </span>
   );
 }
-

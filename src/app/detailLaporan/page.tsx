@@ -1,70 +1,230 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import Header from "@/components/Header";
 import Tombol from "@/components/Tombol";
+import PetaSebaran, { TitikLaporan } from "@/components/PetaSebaran";
+import { supabase } from "@/lib/supabase";
+import KonfirmasiLaporanClient, { RiwayatItem } from "./KonfirmasiLaporanClient";
 
 export const metadata: Metadata = {
-  title: "Detail Laporan Publik · Tada! Tanggap Sumedang",
+  title: "Detail Laporan · Tada! Tanggap Sumedang",
   description:
-    "Detail penanganan dan status tindak lanjut laporan pengaduan publik.",
+    "Detail penanganan dan konfirmasi hasil laporan pengaduan masyarakat dari database publik.",
 };
 
-type RiwayatItem = {
-  status: string;
-  waktu: string;
-  catatan?: string;
-  aktif?: boolean;
-};
+export const dynamic = "force-dynamic";
 
 export type DetailLaporanProps = {
-  kodeLaporan?: string;
-  judul?: string;
-  kategori?: string;
-  subkategori?: string;
-  desa?: string;
-  kecamatan?: string;
-  tanggalLapor?: string;
-  status?: "Diproses" | "Menunggu Verifikasi" | "Selesai";
-  slaKondisi?: "Aman" | "Mendekati" | "Terlambat";
-  slaTeks?: string;
-  tenggat?: string;
-  pelapor?: string;
-  deskripsi?: string;
-  fotoUrl?: string;
-  riwayat?: RiwayatItem[];
+  searchParams?: Promise<{ id?: string; page?: string }>;
 };
 
-export default function DetailLaporanPage({
-  kodeLaporan = "#TDA-0018",
-  judul = "Lampu jalan mati di Jl. Raya Jatinangor",
-  kategori = "Penerangan jalan",
-  subkategori = "Lampu jalan mati",
-  desa = "Desa Cikeruh",
-  kecamatan = "Jatinangor",
-  tanggalLapor = "13 Okt 2026, 07.30",
-  status = "Diproses",
-  slaKondisi = "Mendekati",
-  slaTeks = "Sisa 5 jam",
-  tenggat = "14 Okt 2026, 07.30",
-  pelapor = "Disembunyikan",
-  deskripsi = "Tiga lampu jalan mati sejak minggu lalu di depan minimarket. Jalan gelap saat malam.",
-  fotoUrl,
-  riwayat = [
-    {
-      status: "Diproses",
-      waktu: "13 Okt 2026, 10.05",
-      catatan: "Laporan diverifikasi.",
-      aktif: true,
-    },
-    {
+export default async function DetailLaporanPage({ searchParams }: DetailLaporanProps) {
+  const params = searchParams ? await searchParams : {};
+  const rawId = params.id || "";
+  const numericId = parseInt(rawId.replace(/\D/g, ""), 10);
+
+  // Baca sesi pengguna dari cookie
+  const cookieStore = await cookies();
+  const sessionCookie = cookieStore.get("tada_session");
+  let namaPengguna = "Warga";
+  let peranPengguna = "Warga";
+  let idSesiPengguna: number | null = null;
+
+  if (sessionCookie?.value) {
+    try {
+      const dataSesi = JSON.parse(sessionCookie.value);
+      if (dataSesi.nama) namaPengguna = dataSesi.nama;
+      if (dataSesi.id_pengguna) idSesiPengguna = Number(dataSesi.id_pengguna);
+      if (dataSesi.peran) {
+        peranPengguna =
+          dataSesi.peran === "masyarakat" ? "Warga" : dataSesi.peran;
+      }
+    } catch {
+      // Abaikan jika tidak valid
+    }
+  }
+
+  // Cari laporan dari database Supabase
+  let query = supabase.from("laporan").select("*");
+  if (!isNaN(numericId) && numericId > 0) {
+    query = query.eq("id_laporan", numericId);
+  } else {
+    query = query.order("id_laporan", { ascending: false }).limit(1);
+  }
+
+  const { data: laporanData, error: errLaporan } = await query.maybeSingle();
+
+  if (errLaporan || !laporanData) {
+    return (
+      <div className="flex min-h-screen flex-col bg-[var(--bg-brand-lembut)]">
+        <Header menuAktif="peta" />
+        <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col items-center justify-center gap-4 px-6 py-24 text-center">
+          <h1 className="text-2xl font-bold text-[var(--teks-utama)]">
+            Laporan Tidak Ditemukan
+          </h1>
+          <p className="text-[var(--teks-sekunder)]">
+            Laporan dengan ID tersebut tidak ada dalam basis data sistem.
+          </p>
+          <Link
+            href="/petaLaporan"
+            className="mt-4 rounded-lg bg-[var(--brand-500)] px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-600"
+          >
+            Kembali ke Peta Laporan
+          </Link>
+        </main>
+      </div>
+    );
+  }
+
+  // Tarik data relasi: Kategori, Wilayah, Pengguna, Riwayat Status, Lampiran Foto
+  const [
+    { data: katData },
+    { data: wilData },
+    { data: pelaporData },
+    { data: riwayatData },
+    { data: lampiranData },
+  ] = await Promise.all([
+    supabase
+      .from("kategori_laporan")
+      .select("id_kategori, nama_kategori, id_kategori_induk")
+      .eq("id_kategori", laporanData.id_kategori)
+      .maybeSingle(),
+    supabase
+      .from("wilayah")
+      .select("id_wilayah, nama_wilayah")
+      .eq("id_wilayah", laporanData.id_wilayah)
+      .maybeSingle(),
+    supabase
+      .from("pengguna")
+      .select("id_pengguna, nama")
+      .eq("id_pengguna", laporanData.id_pelapor)
+      .maybeSingle(),
+    supabase
+      .from("riwayat_status")
+      .select("*")
+      .eq("id_laporan", laporanData.id_laporan)
+      .order("waktu_perubahan", { ascending: false }),
+    supabase
+      .from("lampiran_laporan")
+      .select("*")
+      .eq("id_laporan", laporanData.id_laporan),
+  ]);
+
+  const kodeLaporan = `#TDA-${String(laporanData.id_laporan).padStart(4, "0")}`;
+  const kategoriNama = katData?.nama_kategori || "Infrastruktur";
+  const wilayahNama = wilData?.nama_wilayah || "Sumedang";
+  const pelaporNama = laporanData.is_anonim
+    ? "Disembunyikan"
+    : pelaporData?.nama || "Warga Sumedang";
+
+  const tanggalLapor = new Date(laporanData.tanggal_lapor).toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  const tenggatTeks = laporanData.tenggat_sla
+    ? new Date(laporanData.tenggat_sla).toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "-";
+
+  // Label Status
+  let statusLabel = "Menunggu Verifikasi";
+  if (laporanData.status === "diproses") statusLabel = "Diproses";
+  else if (laporanData.status === "ditangani") statusLabel = "Menunggu Konfirmasi";
+  else if (laporanData.status === "tereskalasi") statusLabel = "Tereskalasi";
+  else if (laporanData.status === "selesai") statusLabel = "Selesai";
+
+  // Hitung SLA
+  let slaKondisi = "Aman";
+  let slaTeks = "Sisa 2 hari";
+
+  if (laporanData.status === "selesai") {
+    slaKondisi = "Selesai";
+    slaTeks = "Selesai";
+  } else if (laporanData.tenggat_sla) {
+    const sisaMs = new Date(laporanData.tenggat_sla).getTime() - Date.now();
+    const sisaJam = Math.round(sisaMs / (1000 * 60 * 60));
+    if (sisaJam < 0) {
+      slaKondisi = "Terlambat";
+      slaTeks = `Terlambat ${Math.abs(sisaJam)} jam`;
+    } else if (sisaJam <= 24) {
+      slaKondisi = "Mendekati";
+      slaTeks = `Sisa ${Math.max(1, sisaJam)} jam`;
+    } else {
+      const sisaHari = Math.max(1, Math.round(sisaJam / 24));
+      slaKondisi = "Aman";
+      slaTeks = `Sisa ${sisaHari} hari`;
+    }
+  }
+
+  // Riwayat Penanganan dari Database
+  const riwayat: RiwayatItem[] = (riwayatData || []).map((rw, idx) => {
+    let rwStatus = "Menunggu Verifikasi";
+    if (rw.status_baru === "diproses") rwStatus = "Diproses";
+    else if (rw.status_baru === "ditangani") rwStatus = "Menunggu Konfirmasi";
+    else if (rw.status_baru === "tereskalasi") rwStatus = "Tereskalasi";
+    else if (rw.status_baru === "selesai") rwStatus = "Selesai";
+
+    const waktuStr = new Date(rw.waktu_perubahan).toLocaleDateString("id-ID", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
+    return {
+      status: rwStatus,
+      waktu: waktuStr,
+      catatan: rw.catatan || undefined,
+      aktif: idx === 0,
+    };
+  });
+
+  // Jika riwayat kosong, tampilkan riwayat saat laporan dibuat
+  if (riwayat.length === 0) {
+    riwayat.push({
       status: "Menunggu Verifikasi",
-      waktu: "13 Okt 2026, 07.30",
-      catatan: "Laporan dibuat.",
-      aktif: false,
-    },
-  ],
-}: DetailLaporanProps) {
-  const isDiproses = status === "Diproses";
+      waktu: tanggalLapor,
+      catatan: "Laporan dibuat oleh pelapor.",
+      aktif: true,
+    });
+  }
+
+  // Foto Lampiran
+  const fotoBukti = lampiranData?.[0]?.path_berkas || null;
+
+  // Jika laporan berstatus "ditangani" (menunggu konfirmasi warga)
+  if (laporanData.status === "ditangani") {
+    return (
+      <KonfirmasiLaporanClient
+        namaPengguna={namaPengguna}
+        peranPengguna={peranPengguna}
+        idLaporan={String(laporanData.id_laporan)}
+        kodeLaporan={kodeLaporan}
+        judulLaporan={laporanData.judul}
+        kategori={kategoriNama}
+        lokasi={`${laporanData.alamat_deskriptif || ""}, ${wilayahNama}`}
+        tanggalLapor={tanggalLapor}
+        slaTeks={slaTeks}
+        lat={Number(laporanData.latitude) || -6.9328}
+        lng={Number(laporanData.longitude) || 107.7745}
+        initialRiwayatList={riwayat}
+      />
+    );
+  }
+
+  // Halaman Detail Laporan Standar
+  const isDiproses = statusLabel === "Diproses";
   const isSlaMendekati = slaKondisi === "Mendekati";
 
   return (
@@ -72,7 +232,7 @@ export default function DetailLaporanPage({
       {/* Header Utama Tada! */}
       <Header menuAktif="peta" />
 
-      {/* Konten Detail Laporan (Figma node 71:4120) */}
+      {/* Konten Detail Laporan Publik */}
       <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-[24px] px-6 pb-[48px] pt-[32px] lg:px-[80px]">
         {/* Breadcrumb navigasi */}
         <nav
@@ -91,98 +251,123 @@ export default function DetailLaporanPage({
           </span>
         </nav>
 
-        {/* Judul Laporan & Status Badges (node 71:4124) */}
+        {/* Judul Laporan & Status Badges */}
         <section className="flex w-full flex-col items-start gap-[12px]">
           <h1 className="text-[32px] font-extrabold leading-[40px] text-[var(--teks-utama)]">
-            {judul}
+            {laporanData.judul}
           </h1>
 
-          {/* Badges Status & SLA (node 71:4126) */}
           <div className="flex flex-wrap items-center gap-[8px]">
             <span
               className={`inline-flex items-center rounded-full px-[12px] py-[4px] text-[14px] font-semibold leading-[20px] ${
                 isDiproses
-                  ? "bg-[var(--status-diproses-bg)] text-[var(--status-diproses-teks)]"
-                  : "bg-[var(--status-menunggu-bg)] text-[var(--status-menunggu-teks)]"
+                  ? "bg-blue-100 text-blue-800"
+                  : statusLabel === "Selesai"
+                  ? "bg-emerald-100 text-emerald-800"
+                  : statusLabel === "Tereskalasi"
+                  ? "bg-orange-100 text-orange-900"
+                  : "bg-amber-100 text-amber-900"
               }`}
             >
-              {status}
+              {statusLabel}
             </span>
 
             <span
               className={`inline-flex items-center gap-[4px] rounded-[6px] px-[8px] py-[4px] text-[14px] font-semibold leading-[20px] ${
-                isSlaMendekati
-                  ? "bg-[var(--sla-mendekati-bg)] text-[var(--sla-mendekati-teks)]"
-                  : "bg-[var(--sla-aman-bg)] text-[var(--sla-aman-teks)]"
+                slaKondisi === "Terlambat"
+                  ? "bg-red-50 text-red-800 border border-red-200"
+                  : isSlaMendekati
+                  ? "bg-amber-50 text-amber-900 border border-amber-200"
+                  : "bg-emerald-50 text-emerald-900 border border-emerald-200"
               }`}
             >
-              <img
-                alt=""
-                aria-hidden="true"
-                src={
-                  isSlaMendekati
-                    ? "/assets/icon-clock-yellow.svg"
-                    : "/assets/icon-clock-green.svg"
-                }
-                className="size-[16px] shrink-0"
-              />
               {slaTeks}
             </span>
           </div>
 
-          {/* Metadata baris kecil (node 71:4129) */}
           <p className="text-[14px] font-normal leading-[20px] text-[var(--teks-sekunder)]">
-            {kodeLaporan} · {kategori} › {subkategori} · {desa}, {kecamatan} · Dilaporkan{" "}
-            {tanggalLapor} · Pelapor: {pelapor.toLowerCase()}
+            {kodeLaporan} · {kategoriNama} · {wilayahNama} · Dilaporkan{" "}
+            {tanggalLapor} · Pelapor: {pelaporNama}
           </p>
         </section>
 
-        {/* Layout 2 Kolom (node 71:4130) */}
+        {/* Layout 2 Kolom */}
         <div className="flex w-full flex-col items-start gap-[24px] lg:flex-row">
-          {/* Kolom Kiri: Foto, Deskripsi, Riwayat Penanganan (node 71:4131) */}
+          {/* Kolom Kiri */}
           <div className="flex flex-1 flex-col gap-[24px] w-full">
-            {/* Kartu Foto (node 71:4132) */}
-            <section className="flex w-full flex-col gap-[16px] rounded-[12px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] p-[24px] shadow-[0px_1px_2px_0px_rgba(15,23,41,0.04),0px_1px_3px_0px_rgba(15,23,41,0.06)]">
+            {/* Foto */}
+            <section className="flex w-full flex-col gap-[16px] rounded-[12px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] p-[24px] shadow-sm">
               <h2 className="text-[18px] font-semibold leading-[26px] text-[var(--teks-utama)]">
-                Foto
+                Foto lampiran
               </h2>
-              <div className="flex h-[160px] w-full flex-col items-center justify-center gap-[6px] rounded-[10px] bg-[var(--bg-lembut)] overflow-hidden">
-                {fotoUrl ? (
+              {fotoBukti ? (
+                <div className="relative h-[280px] w-full overflow-hidden rounded-[10px] border border-slate-200 bg-slate-100">
                   <img
-                    src={fotoUrl}
-                    alt={judul}
-                    className="h-full w-full object-cover rounded-[10px]"
+                    alt="Lampiran laporan"
+                    src={fotoBukti}
+                    className="size-full object-cover"
                   />
-                ) : (
-                  <>
-                    <img
-                      alt=""
-                      aria-hidden="true"
-                      src="/assets/icon-image.svg"
-                      className="size-[32px] shrink-0"
-                    />
-                    <span className="text-[14px] font-normal leading-[20px] text-[var(--teks-sekunder)]">
-                      Foto laporan
-                    </span>
-                  </>
-                )}
-              </div>
+                </div>
+              ) : (
+                <div className="flex h-[160px] w-full flex-col items-center justify-center gap-[6px] rounded-[10px] bg-[var(--bg-lembut)] overflow-hidden">
+                  <img
+                    alt=""
+                    aria-hidden="true"
+                    src="/assets/ikon-gambar.svg"
+                    className="size-[32px] shrink-0 opacity-60"
+                  />
+                  <span className="text-[14px] font-normal leading-[20px] text-[var(--teks-sekunder)]">
+                    Tidak ada lampiran foto untuk laporan ini
+                  </span>
+                </div>
+              )}
             </section>
 
-            {/* Kartu Deskripsi (node 71:4136) */}
-            <section className="flex w-full flex-col gap-[12px] rounded-[12px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] p-[24px] shadow-[0px_1px_2px_0px_rgba(15,23,41,0.04),0px_1px_3px_0px_rgba(15,23,41,0.06)]">
+            {/* Deskripsi */}
+            <section className="flex w-full flex-col gap-[12px] rounded-[12px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] p-[24px] shadow-sm">
               <h2 className="text-[18px] font-semibold leading-[26px] text-[var(--teks-utama)]">
                 Deskripsi
               </h2>
-              <p className="text-[16px] font-normal leading-[24px] text-[var(--teks-sekunder)]">
-                {deskripsi}
+              <p className="text-[16px] font-normal leading-[24px] text-[var(--teks-sekunder)] whitespace-pre-line">
+                {laporanData.deskripsi}
               </p>
             </section>
 
-            {/* Kartu Riwayat Penanganan (node 71:4139) */}
-            <section className="flex w-full flex-col gap-[8px] rounded-[12px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] p-[24px] shadow-[0px_1px_2px_0px_rgba(15,23,41,0.04),0px_1px_3px_0px_rgba(15,23,41,0.06)]">
+            {/* Lokasi Kejadian (Peta Interaktif Real OpenStreetMap) */}
+            <section className="flex w-full flex-col gap-[16px] rounded-[12px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] p-[24px] shadow-sm">
+              <div className="flex items-center justify-between">
+                <h2 className="text-[18px] font-semibold leading-[26px] text-[var(--teks-utama)]">
+                  Lokasi kejadian
+                </h2>
+                <span className="text-xs text-[var(--teks-sekunder)]">
+                  Koordinat: {Number(laporanData.latitude).toFixed(5)}, {Number(laporanData.longitude).toFixed(5)}
+                </span>
+              </div>
+              <PetaSebaran
+                titikList={[
+                  {
+                    id: String(laporanData.id_laporan),
+                    kode: kodeLaporan,
+                    judul: laporanData.judul,
+                    kategori: kategoriNama,
+                    status: statusLabel,
+                    lat: Number(laporanData.latitude) || -6.9328,
+                    lng: Number(laporanData.longitude) || 107.7745,
+                    desa: wilayahNama,
+                    alamat: laporanData.alamat_deskriptif || undefined,
+                  },
+                ]}
+                selectedId={String(laporanData.id_laporan)}
+                center={[Number(laporanData.latitude) || -6.9328, Number(laporanData.longitude) || 107.7745]}
+                zoom={16}
+                className="h-[280px] w-full"
+              />
+            </section>
+
+            {/* Riwayat Penanganan */}
+            <section className="flex w-full flex-col gap-[8px] rounded-[12px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] p-[24px] shadow-sm">
               <h2 className="text-[18px] font-semibold leading-[26px] text-[var(--teks-utama)]">
-                Riwayat penanganan (tersaring)
+                Riwayat penanganan
               </h2>
 
               <div className="mt-2 flex flex-col w-full">
@@ -193,7 +378,6 @@ export default function DetailLaporanPage({
                       key={`${item.status}-${index}`}
                       className="flex gap-[12px] items-start w-full"
                     >
-                      {/* Rel & Titik Timeline (node 18:286) */}
                       <div className="flex flex-col items-center pt-[6px] shrink-0">
                         <img
                           alt=""
@@ -209,7 +393,6 @@ export default function DetailLaporanPage({
                         )}
                       </div>
 
-                      {/* Detail Riwayat (node 18:289) */}
                       <div className={`flex flex-1 flex-col gap-[2px] ${!isLast ? "pb-[20px]" : "pb-0"}`}>
                         <p
                           className={`text-[16px] font-semibold leading-[24px] ${
@@ -236,15 +419,14 @@ export default function DetailLaporanPage({
             </section>
           </div>
 
-          {/* Kolom Kanan: Panel Publik & Info Laporan (node 71:4143) */}
+          {/* Kolom Kanan */}
           <aside className="flex w-full flex-col gap-[16px] lg:w-[400px] shrink-0">
-            {/* Panel Publik (node 71:4144) */}
-            <div className="flex w-full flex-col gap-[12px] rounded-[12px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] p-[24px] shadow-[0px_1px_2px_0px_rgba(15,23,41,0.04),0px_1px_3px_0px_rgba(15,23,41,0.06)]">
+            <div className="flex w-full flex-col gap-[12px] rounded-[12px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] p-[24px] shadow-sm">
               <h2 className="text-[18px] font-semibold leading-[26px] text-[var(--teks-utama)]">
                 Tampilan publik
               </h2>
               <p className="text-[14px] font-normal leading-[20px] text-[var(--teks-sekunder)]">
-                Identitas pelapor anonim, kategori rentan individu, dan catatan internal petugas tidak ditampilkan.
+                Identitas pelapor anonim dan rincian sensitif disembunyikan sesuai kebijakan privasi Tada!.
               </p>
 
               <div className="mt-2 flex flex-col gap-[12px] w-full">
@@ -256,17 +438,16 @@ export default function DetailLaporanPage({
                   Kembali ke peta
                 </Tombol>
                 <Tombol
-                  href="/login"
+                  href="/buatLaporan"
                   varian="utama"
                   className="w-full justify-center"
                 >
-                  Masuk untuk membuat laporan
+                  Buat laporan baru
                 </Tombol>
               </div>
             </div>
 
-            {/* Info Laporan (node 71:4149) */}
-            <div className="flex w-full flex-col gap-[12px] rounded-[12px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] p-[24px] shadow-[0px_1px_2px_0px_rgba(15,23,41,0.04),0px_1px_3px_0px_rgba(15,23,41,0.06)]">
+            <div className="flex w-full flex-col gap-[12px] rounded-[12px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] p-[24px] shadow-sm">
               <h2 className="text-[18px] font-semibold leading-[26px] text-[var(--teks-utama)]">
                 Info laporan
               </h2>
@@ -274,28 +455,28 @@ export default function DetailLaporanPage({
               <div className="flex items-center justify-between text-[14px] leading-[20px] py-1 border-b border-[var(--garis-default)]">
                 <span className="text-[var(--teks-sekunder)]">Kategori</span>
                 <span className="font-semibold text-[var(--teks-utama)]">
-                  {kategori}
+                  {kategoriNama}
                 </span>
               </div>
 
               <div className="flex items-center justify-between text-[14px] leading-[20px] py-1 border-b border-[var(--garis-default)]">
                 <span className="text-[var(--teks-sekunder)]">Kecamatan</span>
                 <span className="font-semibold text-[var(--teks-utama)]">
-                  {kecamatan}
+                  {wilayahNama}
                 </span>
               </div>
 
               <div className="flex items-center justify-between text-[14px] leading-[20px] py-1 border-b border-[var(--garis-default)]">
-                <span className="text-[var(--teks-sekunder)]">Tenggat</span>
+                <span className="text-[var(--teks-sekunder)]">Tenggat SLA</span>
                 <span className="font-semibold text-[var(--teks-utama)]">
-                  {tenggat}
+                  {tenggatTeks}
                 </span>
               </div>
 
               <div className="flex items-center justify-between text-[14px] leading-[20px] py-1">
                 <span className="text-[var(--teks-sekunder)]">Pelapor</span>
                 <span className="font-semibold text-[var(--teks-utama)]">
-                  {pelapor}
+                  {pelaporNama}
                 </span>
               </div>
             </div>
@@ -305,4 +486,3 @@ export default function DetailLaporanPage({
     </div>
   );
 }
-

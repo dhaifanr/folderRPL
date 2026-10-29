@@ -7,13 +7,15 @@ import HeaderWarga from "@/components/HeaderWarga";
 import Tombol from "@/components/Tombol";
 import PetaPicker from "@/components/PetaPicker";
 
-const KATEGORI_DATA: Record<
+export type KategoriTree = Record<
   string,
   {
     subkategori: { nama: string; slaJam: number }[];
     labelSingkat: string;
   }
-> = {
+>;
+
+const KATEGORI_DATA_DEFAULT: KategoriTree = {
   "Infrastruktur Jalan & Jembatan": {
     labelSingkat: "Jalan & Jembatan",
     subkategori: [
@@ -38,20 +40,33 @@ const KATEGORI_DATA: Record<
 type Props = {
   namaPengguna?: string;
   peranPengguna?: string;
+  kategoriData?: KategoriTree;
+  wilayahList?: string[];
 };
 
 export default function BuatLaporanClient({
-  namaPengguna = "Renadi Wilantara",
+  namaPengguna = "Warga",
   peranPengguna = "Warga",
+  kategoriData,
+  wilayahList = ["Jatinangor", "Cimanggung", "Tanjungsari"],
 }: Props) {
   const router = useRouter();
 
+  const dataKategori =
+    kategoriData && Object.keys(kategoriData).length > 0
+      ? kategoriData
+      : KATEGORI_DATA_DEFAULT;
+
+  const defaultKatKey = Object.keys(dataKategori)[0] || "Infrastruktur Jalan & Jembatan";
+  const defaultSubKey =
+    dataKategori[defaultKatKey]?.subkategori[0]?.nama || "Jalan Berlubang / Rusak";
+
   // State Form
-  const [kategori, setKategori] = useState("Infrastruktur Jalan & Jembatan");
-  const [subkategori, setSubkategori] = useState("Jembatan Rusak");
+  const [kategori, setKategori] = useState(defaultKatKey);
+  const [subkategori, setSubkategori] = useState(defaultSubKey);
   const [judul, setJudul] = useState("");
   const [deskripsi, setDeskripsi] = useState("");
-  const [kecamatan, setKecamatan] = useState("Jatinangor");
+  const [kecamatan, setKecamatan] = useState(wilayahList[0] || "Jatinangor");
   const [desa, setDesa] = useState("");
   const [patokan, setPatokan] = useState("");
   const [coords, setCoords] = useState({ lat: -6.9312, lng: 107.7735 });
@@ -64,14 +79,14 @@ export default function BuatLaporanClient({
   const [suksesKode, setSuksesKode] = useState<string | null>(null);
 
   // Subkategori aktif & SLA yang berlaku
-  const subkategoriList = KATEGORI_DATA[kategori]?.subkategori || [];
+  const subkategoriList = dataKategori[kategori]?.subkategori || [];
   const selectedSub = subkategoriList.find((s) => s.nama === subkategori) || subkategoriList[0];
-  const slaJam = selectedSub?.slaJam || 72;
-  const labelSingkat = KATEGORI_DATA[kategori]?.labelSingkat || "Laporan";
+  const slaJam = selectedSub?.slaJam || 24;
+  const labelSingkat = dataKategori[kategori]?.labelSingkat || "Laporan";
 
   function handleKategoriChange(newKat: string) {
     setKategori(newKat);
-    const newSubs = KATEGORI_DATA[newKat]?.subkategori || [];
+    const newSubs = dataKategori[newKat]?.subkategori || [];
     if (newSubs.length > 0) {
       setSubkategori(newSubs[0].nama);
     }
@@ -250,7 +265,7 @@ export default function BuatLaporanClient({
                       onChange={(e) => handleKategoriChange(e.target.value)}
                       className="h-[50px] w-full appearance-none rounded-[10px] border border-[var(--garis-tegas)] bg-[var(--bg-permukaan)] pl-4 pr-10 text-[15px] text-[var(--teks-utama)] focus:border-[var(--brand-500)] focus:outline-none"
                     >
-                      {Object.keys(KATEGORI_DATA).map((kat) => (
+                      {Object.keys(dataKategori).map((kat) => (
                         <option key={kat} value={kat}>
                           {kat}
                         </option>
@@ -361,9 +376,11 @@ export default function BuatLaporanClient({
                       onChange={(e) => setKecamatan(e.target.value)}
                       className="h-[50px] w-full appearance-none rounded-[10px] border border-[var(--garis-tegas)] bg-[var(--bg-permukaan)] pl-4 pr-10 text-[15px] text-[var(--teks-utama)] focus:border-[var(--brand-500)] focus:outline-none"
                     >
-                      <option value="Jatinangor">Jatinangor</option>
-                      <option value="Cimanggung">Cimanggung</option>
-                      <option value="Tanjungsari">Tanjungsari</option>
+                      {wilayahList.map((wil) => (
+                        <option key={wil} value={wil}>
+                          {wil}
+                        </option>
+                      ))}
                     </select>
                     <img
                       alt=""
