@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
+import { invalidasiLaporan } from "@/lib/dataPublik";
 
 export async function POST(request) {
   try {
@@ -74,6 +75,8 @@ export async function POST(request) {
         { status: 500 }
       );
     }
+
+    invalidasiLaporan(); // rata-rata kepuasan di Beranda & Peta
 
     return NextResponse.json({
       success: true,

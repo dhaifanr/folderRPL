@@ -3,7 +3,8 @@ import PetaSebaran, { TitikLaporan } from "@/components/PetaSebaran";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { supabase, getMasterData } from "@/lib/supabase";
+import { getMasterData } from "@/lib/supabase";
+import { getDataPublik } from "@/lib/dataPublik";
 import HeaderWarga from "@/components/HeaderWarga";
 
 export const dynamic = "force-dynamic";
@@ -68,19 +69,12 @@ export default async function HomePage({
     }
   }
 
-  // Tarik data murni dari database Supabase (hanya kolom yang diperlukan + cache master)
-  const [{ data: laporanList }, { data: ratingList }, { katMap, wilMap }] =
-    await Promise.all([
-      supabase
-        .from("laporan")
-        .select("id_laporan, id_kategori, id_wilayah, judul, status, latitude, longitude, alamat_deskriptif")
-        .order("id_laporan", { ascending: false }),
-      supabase.from("penilaian_kepuasan").select("rating"),
-      getMasterData(),
-    ]);
+  // Data publik dari cache server (dibatalkan otomatis saat ada laporan baru)
+  const [{ laporans, ratings }, { katMap, wilMap }] = await Promise.all([
+    getDataPublik(),
+    getMasterData(),
+  ]);
 
-  const laporans = laporanList || [];
-  const ratings = ratingList || [];
   const totalLaporan = laporans.length;
   const selesaiLaporan = laporans.filter((r) => r.status === "selesai").length;
 
@@ -133,7 +127,7 @@ export default async function HomePage({
             <div className="absolute bottom-0 left-0 top-[80px] w-[720px] opacity-85 blur-[14px] will-change-transform">
               <Image
                 alt=""
-                src="/assets/menara-kujang-jatigede.png"
+                src="/assets/menara-kujang-jatigede.webp"
                 fill
                 quality={45}
                 sizes="360px"
@@ -145,7 +139,7 @@ export default async function HomePage({
             <div className="absolute inset-y-0 right-[-40px] w-[1020px] opacity-95">
               <Image
                 alt=""
-                src="/assets/masjid-agung-sumedang.png"
+                src="/assets/masjid-agung-sumedang.webp"
                 fill
                 priority
                 quality={75}
@@ -239,7 +233,7 @@ export default async function HomePage({
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <Image
             alt=""
-            src="/assets/bg-section-2.png"
+            src="/assets/bg-section-2.webp"
             fill
             quality={65}
             sizes="100vw"
@@ -291,7 +285,6 @@ export default async function HomePage({
               <PetaSebaran
                 titikList={titikList}
                 maxTitik={5}
-                autoSync={true}
                 className="h-[400px] w-full"
                 zoom={13}
               />

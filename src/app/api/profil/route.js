@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
+import { invalidasiLaporan } from "@/lib/dataPublik";
 
 export async function GET(request) {
   try {
@@ -116,6 +117,8 @@ export async function PUT(request) {
         { status: 500 }
       );
     }
+
+    invalidasiLaporan(); // kategori_rentan memengaruhi statistik Peta
 
     const response = NextResponse.json({
       success: true,

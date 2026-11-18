@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
+import { invalidasiLaporan } from "@/lib/dataPublik";
 
 export async function POST(request) {
   try {
@@ -74,6 +75,7 @@ export async function POST(request) {
       }
 
       await Promise.all(dbTasks);
+      invalidasiLaporan();
     }
 
     return NextResponse.json({

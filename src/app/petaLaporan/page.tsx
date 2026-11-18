@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { supabase, getMasterData } from "@/lib/supabase";
+import { getMasterData } from "@/lib/supabase";
+import { getDataPublik } from "@/lib/dataPublik";
 import PetaLaporanClient, {
   StatistikItem,
   CategoryBarItem,
@@ -39,30 +40,11 @@ export default async function PetaLaporanPage() {
     }
   }
 
-  // Query Supabase secara paralel (hanya kolom yang diperlukan + cache master data)
+  // Data publik dari cache server + data master (cache 1 jam)
   const [
-    { data: laporanList },
+    { laporans, ratings, idPenggunaRentan },
     { katList: kategoris, wilList: wilayahs, wilMap },
-    { data: ratingList },
-    { data: penggunaList },
-  ] = await Promise.all([
-    supabase
-      .from("laporan")
-      .select(
-        "id_laporan, id_pelapor, id_kategori, id_wilayah, judul, status, tenggat_sla, latitude, longitude, alamat_deskriptif"
-      )
-      .order("id_laporan", { ascending: false }),
-    getMasterData(),
-    supabase.from("penilaian_kepuasan").select("rating"),
-    supabase
-      .from("pengguna")
-      .select("id_pengguna, kategori_rentan")
-      .not("kategori_rentan", "is", null),
-  ]);
-
-  const laporans = laporanList || [];
-  const ratings = ratingList || [];
-  const penggunas = penggunaList || [];
+  ] = await Promise.all([getDataPublik(), getMasterData()]);
 
   // Peta Kategori
   const katMap: Record<number, { nama: string; idInduk: number | null }> = {};
@@ -74,10 +56,7 @@ export default async function PetaLaporanPage() {
   });
 
   // Peta Pengguna Rentan
-  const rentanUserSet = new Set<number>();
-  penggunas.forEach((p) => {
-    if (p.kategori_rentan) rentanUserSet.add(p.id_pengguna);
-  });
+  const rentanUserSet = new Set<number>(idPenggunaRentan);
 
   // Format Titik Laporan untuk Peta
   const titikList: TitikLaporan[] = laporans.map((r) => {
@@ -222,7 +201,9 @@ export default async function PetaLaporanPage() {
   );
 
   // 4. Kelompok Rentan
-  const rentanCount = laporans.filter((r) => rentanUserSet.has(r.id_pelapor)).length;
+  const rentanCount = laporans.filter(
+    (r) => r.id_pelapor !== null && rentanUserSet.has(r.id_pelapor)
+  ).length;
   const persenRentan = totalLaporan > 0 ? Math.round((rentanCount / totalLaporan) * 100) : 0;
 
   return (

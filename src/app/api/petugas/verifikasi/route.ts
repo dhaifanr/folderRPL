@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { supabase } from "@/lib/supabase";
+import { invalidasiLaporan } from "@/lib/dataPublik";
 
 function gagal(message: string, status: number) {
   return NextResponse.json({ message }, { status });
@@ -96,6 +97,7 @@ export async function POST(request: NextRequest) {
       }),
     ]);
 
+    invalidasiLaporan();
     return NextResponse.json({ success: true, status: "ditolak" });
   }
 
@@ -164,5 +166,6 @@ export async function POST(request: NextRequest) {
     }),
   ]);
 
+  invalidasiLaporan();
   return NextResponse.json({ success: true, status: "diproses" });
 }

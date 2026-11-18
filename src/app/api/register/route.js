@@ -1,6 +1,7 @@
 import { randomBytes, scryptSync } from "node:crypto";
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
+import { invalidasiLaporan } from "@/lib/dataPublik";
 
 const KATEGORI_RENTAN_VALID = new Set(["lansia", "anak", "ibu_hamil"]);
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -110,6 +111,8 @@ export async function POST(request) {
         { status: 500 }
       );
     }
+
+    if (rawRentan) invalidasiLaporan(); // statistik kelompok rentan di Peta
 
     return NextResponse.json(
       {

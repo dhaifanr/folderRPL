@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabase, getMasterData } from "@/lib/supabase";
+import { invalidasiLaporan } from "@/lib/dataPublik";
 
 const SLA_JAM_DEFAULT = {
   "Jalan Berlubang / Rusak": 24,
@@ -132,6 +133,7 @@ export async function POST(request) {
     }
 
     await Promise.all(tasksAfterInsert);
+    invalidasiLaporan();
 
     return NextResponse.json({
       success: true,
