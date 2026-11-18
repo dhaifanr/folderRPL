@@ -42,6 +42,8 @@
   --status-selesai-bg: #dcfce7;
   --status-selesai-teks: #14532d;
   --peran-petugas: #115e59;
+  --peran-pimpinan: #9a3412;
+  --peran-admin: #9f1239;
   --aksi-bahaya: #991b1b;
 }
 
@@ -84,6 +86,8 @@
   --color-status-selesai-bg: var(--status-selesai-bg);
   --color-status-selesai-teks: var(--status-selesai-teks);
   --color-peran-petugas: var(--peran-petugas);
+  --color-peran-pimpinan: var(--peran-pimpinan);
+  --color-peran-admin: var(--peran-admin);
   --color-aksi-bahaya: var(--aksi-bahaya);
 
   --radius-sudut-sm: 6px;

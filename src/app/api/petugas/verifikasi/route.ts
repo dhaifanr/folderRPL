@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { supabase } from "@/lib/supabase";
 import { invalidasiLaporan } from "@/lib/dataPublik";
+import { ambilWilayahKoordinator } from "@/lib/petugas";
 
 function gagal(message: string, status: number) {
   return NextResponse.json({ message }, { status });
@@ -37,14 +38,12 @@ export async function POST(request: NextRequest) {
     .maybeSingle();
   if (!laporan) return gagal("Laporan tidak ditemukan.", 404);
 
-  // Hanya koordinator unit di wilayah laporan yang boleh memverifikasi
-  const { data: unitKoordinator } = await supabase
-    .from("unit_layanan")
-    .select("id_unit_layanan")
-    .eq("id_koordinator", idVerifikator)
-    .eq("id_wilayah", laporan.id_wilayah)
-    .limit(1);
-  if (!unitKoordinator?.length) {
+  // Hanya petugas/koordinator unit di wilayah laporan (atau unit kabupaten) yang boleh memverifikasi
+  const wilayahDiizinkan = await ambilWilayahKoordinator(idVerifikator);
+  const punyaAkses = wilayahDiizinkan.some(
+    (w) => w.id_wilayah === laporan.id_wilayah
+  );
+  if (!punyaAkses) {
     return gagal("Anda bukan koordinator untuk wilayah laporan ini.", 403);
   }
 
@@ -112,7 +111,7 @@ export async function POST(request: NextRequest) {
   const [{ data: unit }, { data: petugas }] = await Promise.all([
     supabase
       .from("unit_layanan")
-      .select("id_unit_layanan, nama_unit, id_pimpinan")
+      .select("id_unit_layanan, nama_unit, id_pimpinan, id_koordinator")
       .eq("id_unit_layanan", idUnit)
       .maybeSingle(),
     supabase
@@ -126,7 +125,7 @@ export async function POST(request: NextRequest) {
     !petugas ||
     petugas.peran !== "petugas" ||
     petugas.status_akun !== "aktif" ||
-    petugas.id_unit_layanan !== idUnit
+    (petugas.id_unit_layanan !== idUnit && unit.id_koordinator !== idPetugas)
   ) {
     return gagal("Petugas yang dipilih tidak terdaftar aktif di unit tersebut.", 400);
   }

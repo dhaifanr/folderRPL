@@ -30,9 +30,16 @@ export default function FormMasuk({ baruDaftar = false }) {
         setError(hasil.message || "Surel atau kata sandi salah. Coba lagi.");
         return;
       }
-      router.push(
-        hasil.user?.peran === "petugas" ? "/antreanVerifikasi" : "/laporanSaya"
-      );
+      const peran = hasil.user?.peran;
+      if (peran === "petugas") {
+        router.push("/antreanVerifikasi");
+      } else if (peran === "pimpinan") {
+        router.push("/laporanTereskalasi");
+      } else if (peran === "administrator") {
+        router.push("/kategoriSla");
+      } else {
+        router.push("/laporanSaya");
+      }
     } catch {
       setError("Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.");
     } finally {

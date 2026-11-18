@@ -27,15 +27,56 @@ export async function bacaSesiPetugas(): Promise<SesiPetugas | null> {
   }
 }
 
-/** Wilayah yang dikoordinasi petugas (lewat unit_layanan.id_koordinator). */
+/**
+ * Wilayah yang dapat diakses petugas pada Antrean Verifikasi:
+ * 1. Unit layanan di mana pengguna menjadi koordinator (`unit_layanan.id_koordinator`), ATAU
+ * 2. Unit layanan yang terpasang pada profil pengguna (`pengguna.id_unit_layanan`).
+ * Jika unit merupakan unit kabupaten (`id_wilayah` null), kembalikan semua wilayah.
+ */
 export async function ambilWilayahKoordinator(idPengguna: number) {
-  const { data: unitList } = await supabase
-    .from("unit_layanan")
-    .select("id_wilayah")
-    .eq("id_koordinator", idPengguna);
+  const [{ data: unitKoordinator }, { data: userRow }] = await Promise.all([
+    supabase
+      .from("unit_layanan")
+      .select("id_unit_layanan, id_wilayah")
+      .eq("id_koordinator", idPengguna),
+    supabase
+      .from("pengguna")
+      .select("id_unit_layanan")
+      .eq("id_pengguna", idPengguna)
+      .maybeSingle(),
+  ]);
+
+  let unitList = unitKoordinator || [];
+
+  if (userRow?.id_unit_layanan) {
+    const sudahAda = unitList.some(
+      (u) => u.id_unit_layanan === userRow.id_unit_layanan
+    );
+    if (!sudahAda) {
+      const { data: unitUser } = await supabase
+        .from("unit_layanan")
+        .select("id_unit_layanan, id_wilayah")
+        .eq("id_unit_layanan", userRow.id_unit_layanan)
+        .maybeSingle();
+      if (unitUser) {
+        unitList = [...unitList, unitUser];
+      }
+    }
+  }
+
+  if (unitList.length === 0) return [];
+
+  const adaUnitKabupaten = unitList.some((u) => u.id_wilayah == null);
+  if (adaUnitKabupaten) {
+    const { data: semuaWilayah } = await supabase
+      .from("wilayah")
+      .select("id_wilayah, nama_wilayah")
+      .order("nama_wilayah");
+    return (semuaWilayah || []) as { id_wilayah: number; nama_wilayah: string }[];
+  }
 
   const idWilayah = [
-    ...new Set((unitList || []).map((u) => u.id_wilayah).filter((id) => id != null)),
+    ...new Set(unitList.map((u) => u.id_wilayah).filter((id) => id != null)),
   ] as number[];
   if (idWilayah.length === 0) return [];
 

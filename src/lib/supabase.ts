@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { unstable_cache } from "next/cache";
+import { unstable_cache, revalidateTag } from "next/cache";
 
 const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 // Bersihkan jika tidak sengaja tertulis /rest/v1/ di akhir URL
@@ -73,8 +73,13 @@ const ambilMasterData = unstable_cache(
     return { katList, wilList, katMap, wilMap };
   },
   ["master-kategori-wilayah"],
-  { revalidate: 3600 }
+  { tags: ["master"], revalidate: 3600 }
 );
+
+/** Batalkan cache master kategori & wilayah setelah diubah administrator. */
+export function invalidasiMasterData() {
+  revalidateTag("master", { expire: 0 });
+}
 
 /** Data master kategori_laporan & wilayah (cache 1 jam). */
 export async function getMasterData(): Promise<MasterData> {

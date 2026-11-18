@@ -8,7 +8,8 @@ export type TipePopUp =
   | "hasil_tidak_sesuai"
   | "penilaian_terkirim"
   | "profil_tersimpan"
-  | "keluar_akun";
+  | "keluar_akun"
+  | "bukti_terkirim";
 
 type KonfigurasiPopUp = {
   ikon: "centang" | "keluar";
@@ -65,6 +66,12 @@ const KONFIGURASI_POPUP: Record<TipePopUp, KonfigurasiPopUp> = {
       "Sesi Anda akan diakhiri. Anda dapat masuk kembali kapan saja untuk mengakses riwayat dan status laporan Anda.",
     teksTombolUtama: "Tetap Masuk",
     teksTombolSekunder: "Keluar",
+  },
+  // Node 170:5043 — Pop-up 4.2 · Bukti terkirim
+  bukti_terkirim: {
+    ikon: "centang",
+    judul: "Berhasil Kirim Bukti Hasil!",
+    teksTombolUtama: "OK",
   },
 };
 

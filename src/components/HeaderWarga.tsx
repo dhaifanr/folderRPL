@@ -6,7 +6,7 @@ import { useState } from "react";
 import ModalPopUp from "./ModalPopUp";
 
 type HeaderWargaProps = {
-  menuAktif?: "beranda" | "peta" | "laporanSaya" | "buatLaporan" | "profil";
+  menuAktif?: "beranda" | "peta" | "laporanSaya" | "buatLaporan" | "profil" | "notifikasi";
   nama?: string;
   peran?: string;
   isLoggedIn?: boolean;
@@ -113,12 +113,15 @@ export default function HeaderWarga({
           {isLoggedIn ? (
             <div className="flex items-center gap-4">
               {/* Tombol Notifikasi */}
-              <button
-                type="button"
+              <Link
+                href="/notifikasi"
                 aria-label="Lihat notifikasi"
+                title="Notifikasi"
                 className={`flex size-10 items-center justify-center rounded-lg transition-colors ${
                   transparan
                     ? "text-white hover:bg-white/15"
+                    : menuAktif === "notifikasi"
+                    ? "bg-[var(--bg-brand-lembut)] text-[var(--brand-500)]"
                     : "text-[var(--teks-sekunder)] hover:bg-[var(--bg-lembut)] hover:text-[var(--teks-utama)]"
                 }`}
               >
@@ -136,7 +139,7 @@ export default function HeaderWarga({
                     d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"
                   />
                 </svg>
-              </button>
+              </Link>
 
               {/* Profil Pengguna (Klik untuk Pengaturan Profil) */}
               <Link

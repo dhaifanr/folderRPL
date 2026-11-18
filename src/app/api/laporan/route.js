@@ -172,6 +172,7 @@ export async function GET(request) {
       .select(
         "id_laporan, id_kategori, id_wilayah, id_pelapor, id_petugas, judul, status, tenggat_sla, latitude, longitude, alamat_deskriptif"
       )
+      .is("deleted_at", null)
       .order("id_laporan", { ascending: false });
 
     // HANYA filter pelapor jika diminta secara spesifik oleh halaman laporanSaya (?saya=true)

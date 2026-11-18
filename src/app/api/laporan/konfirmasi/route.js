@@ -60,16 +60,34 @@ export async function POST(request) {
         }),
       ];
 
-      // Jika ditolak, buat periode SLA baru secara paralel
+      // Jika ditolak, tutup periode lama & buat periode SLA perbaikan baru dengan kolom sesuai skema
       if (tindakan === "tolak") {
+        const { data: periodeTerakhir } = await supabase
+          .from("periode_sla")
+          .select("urutan_periode")
+          .eq("id_laporan", numericId)
+          .order("urutan_periode", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        const urutanBaru = (periodeTerakhir?.urutan_periode || 1) + 1;
+        const sekarangIso = new Date().toISOString();
+        const tenggatBaruIso = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+
         dbTasks.push(
+          supabase
+            .from("periode_sla")
+            .update({ waktu_akhir: sekarangIso })
+            .eq("id_laporan", numericId)
+            .is("waktu_akhir", null),
           supabase.from("periode_sla").insert({
             id_laporan: numericId,
-            urutan_periode: 2,
-            jenis_periode: "penolakan_warga",
-            alasan_reset: alasan_penolakan,
-            waktu_mulai: new Date().toISOString(),
-            waktu_tenggat: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+            urutan_periode: urutanBaru,
+            jenis_periode: "perbaikan",
+            waktu_mulai: sekarangIso,
+            durasi_sla_jam: 24,
+            tenggat: tenggatBaruIso,
+            alasan: String(alasan_penolakan).slice(0, 255),
           })
         );
       }
