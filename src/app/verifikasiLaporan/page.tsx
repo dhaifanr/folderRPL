@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import BadgeStatus from "@/components/petugas/BadgeStatus";
 import HeaderPetugas from "@/components/petugas/HeaderPetugas";
 import LabelSla from "@/components/petugas/LabelSla";
-import { supabase } from "@/lib/supabase";
+import { getMasterData, supabase } from "@/lib/supabase";
 import {
   formatTanggal,
   hitungSla,
@@ -57,7 +57,7 @@ export default async function VerifikasiLaporanPage({ searchParams }: Props) {
   const { id } = await searchParams;
   const idLaporan = Number.parseInt(id ?? "", 10);
 
-  const [wilayahList, { data: laporan }] = await Promise.all([
+  const [wilayahList, { data: laporan }, { katList, wilMap }] = await Promise.all([
     ambilWilayahKoordinator(sesi.id_pengguna),
     Number.isNaN(idLaporan)
       ? Promise.resolve({ data: null })
@@ -67,6 +67,7 @@ export default async function VerifikasiLaporanPage({ searchParams }: Props) {
           .eq("id_laporan", idLaporan)
           .is("deleted_at", null)
           .maybeSingle(),
+    getMasterData(),
   ]);
 
   const berwenang = laporan && wilayahList.some((w) => w.id_wilayah === laporan.id_wilayah);
@@ -89,7 +90,6 @@ export default async function VerifikasiLaporanPage({ searchParams }: Props) {
   }
 
   const [
-    { data: kategori },
     { data: pelapor },
     { data: lampiran },
     { data: periodeList },
@@ -97,11 +97,6 @@ export default async function VerifikasiLaporanPage({ searchParams }: Props) {
     { data: unitList },
     { data: petugasList },
   ] = await Promise.all([
-    supabase
-      .from("kategori_laporan")
-      .select("nama_kategori, id_kategori_induk")
-      .eq("id_kategori", laporan.id_kategori)
-      .maybeSingle(),
     supabase
       .from("pengguna")
       .select("nama, nomor_telepon, kategori_rentan")
@@ -136,7 +131,12 @@ export default async function VerifikasiLaporanPage({ searchParams }: Props) {
       .order("nama"),
   ]);
 
-  // Nama kategori induk, nama pelaku riwayat, dan pimpinan unit wilayah
+  const kategori = katList.find((k) => k.id_kategori === laporan.id_kategori);
+  const induk = kategori?.id_kategori_induk
+    ? katList.find((k) => k.id_kategori === kategori.id_kategori_induk)
+    : null;
+
+  // Nama pelaku riwayat dan pimpinan unit wilayah
   const unitWilayah = (unitList || []).find(
     (u) => u.id_wilayah === laporan.id_wilayah && u.id_pimpinan
   );
@@ -145,24 +145,11 @@ export default async function VerifikasiLaporanPage({ searchParams }: Props) {
       [...(riwayatList || []).map((r) => r.id_pelaku), unitWilayah?.id_pimpinan].filter(Boolean)
     ),
   ];
-  const [{ data: induk }, { data: penggunaList }, { data: wilayah }] = await Promise.all([
-    kategori?.id_kategori_induk
-      ? supabase
-          .from("kategori_laporan")
-          .select("nama_kategori")
-          .eq("id_kategori", kategori.id_kategori_induk)
-          .maybeSingle()
-      : Promise.resolve({ data: null }),
-    idPengguna.length
-      ? supabase.from("pengguna").select("id_pengguna, nama").in("id_pengguna", idPengguna)
-      : Promise.resolve({ data: [] as { id_pengguna: number; nama: string }[] }),
-    supabase
-      .from("wilayah")
-      .select("nama_wilayah")
-      .eq("id_wilayah", laporan.id_wilayah)
-      .maybeSingle(),
-  ]);
+  const { data: penggunaList } = idPengguna.length
+    ? await supabase.from("pengguna").select("id_pengguna, nama").in("id_pengguna", idPengguna)
+    : { data: [] as { id_pengguna: number; nama: string }[] };
   const namaPengguna = new Map((penggunaList || []).map((p) => [p.id_pengguna, p.nama]));
+  const wilayah = { nama_wilayah: wilMap[laporan.id_wilayah] || "" };
 
   const kode = kodeLaporan(laporan.id_laporan);
   const status = laporan.status as StatusLaporan;

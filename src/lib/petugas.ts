@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { supabase } from "@/lib/supabase";
+import { getMasterData, supabase } from "@/lib/supabase";
 
 export type SesiPetugas = {
   id_pengguna: number;
@@ -34,7 +34,7 @@ export async function bacaSesiPetugas(): Promise<SesiPetugas | null> {
  * Jika unit merupakan unit kabupaten (`id_wilayah` null), kembalikan semua wilayah.
  */
 export async function ambilWilayahKoordinator(idPengguna: number) {
-  const [{ data: unitKoordinator }, { data: userRow }] = await Promise.all([
+  const [{ data: unitKoordinator }, { data: userRow }, { wilList }] = await Promise.all([
     supabase
       .from("unit_layanan")
       .select("id_unit_layanan, id_wilayah")
@@ -44,6 +44,7 @@ export async function ambilWilayahKoordinator(idPengguna: number) {
       .select("id_unit_layanan")
       .eq("id_pengguna", idPengguna)
       .maybeSingle(),
+    getMasterData(),
   ]);
 
   let unitList = unitKoordinator || [];
@@ -68,23 +69,15 @@ export async function ambilWilayahKoordinator(idPengguna: number) {
 
   const adaUnitKabupaten = unitList.some((u) => u.id_wilayah == null);
   if (adaUnitKabupaten) {
-    const { data: semuaWilayah } = await supabase
-      .from("wilayah")
-      .select("id_wilayah, nama_wilayah")
-      .order("nama_wilayah");
-    return (semuaWilayah || []) as { id_wilayah: number; nama_wilayah: string }[];
+    return [...wilList].sort((a, b) => a.nama_wilayah.localeCompare(b.nama_wilayah));
   }
 
-  const idWilayah = [
-    ...new Set(unitList.map((u) => u.id_wilayah).filter((id) => id != null)),
-  ] as number[];
-  if (idWilayah.length === 0) return [];
+  const idWilayahSet = new Set(
+    unitList.map((u) => u.id_wilayah).filter((id): id is number => id != null)
+  );
+  if (idWilayahSet.size === 0) return [];
 
-  const { data: wilayahList } = await supabase
-    .from("wilayah")
-    .select("id_wilayah, nama_wilayah")
-    .in("id_wilayah", idWilayah)
-    .order("nama_wilayah");
-
-  return (wilayahList || []) as { id_wilayah: number; nama_wilayah: string }[];
+  return wilList
+    .filter((w) => idWilayahSet.has(w.id_wilayah))
+    .sort((a, b) => a.nama_wilayah.localeCompare(b.nama_wilayah));
 }

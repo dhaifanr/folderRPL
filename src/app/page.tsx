@@ -81,7 +81,7 @@ export default async function HomePage({
   const persenSelesai =
     totalLaporan > 0 ? `${Math.round((selesaiLaporan / totalLaporan) * 100)}%` : "100%";
 
-  let rataRating = "4,5 / 5";
+  let rataRating = "0 / 5";
   if (ratings.length > 0) {
     const sum = ratings.reduce((acc, curr) => acc + (curr.rating || 0), 0);
     rataRating = `${(sum / ratings.length).toFixed(1).replace(".", ",")} / 5`;

@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import HeaderPimpinan from "@/components/pimpinan/HeaderPimpinan";
 import { getMasterData, supabase } from "@/lib/supabase";
-import { ambilUnitPimpinan, bacaSesiPimpinan } from "@/lib/pimpinan";
+import {
+  ambilUnitPimpinan,
+  bacaSesiPimpinan,
+  eskalasiLaporanTerlambat,
+} from "@/lib/pimpinan";
 import RekapitulasiClient, { type RekapLaporanItem } from "./RekapitulasiClient";
 
 export const metadata: Metadata = {
@@ -32,6 +36,8 @@ function tentukanGrupKategori(namaKategori: string): {
 export default async function RekapitulasiPage() {
   const sesi = await bacaSesiPimpinan();
   if (!sesi) redirect("/login");
+
+  await eskalasiLaporanTerlambat();
 
   const [
     unit,

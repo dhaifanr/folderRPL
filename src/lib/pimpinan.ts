@@ -68,3 +68,55 @@ export async function ambilUnitPimpinan(
 
   return null;
 }
+
+/**
+ * Eskalasi otomatis laporan aktif (`menunggu_verifikasi` / `diproses`) yang sudah
+ * melewati `tenggat_sla` agar langsung berstatus `tereskalasi` dan tampil di halaman Pimpinan.
+ */
+export async function eskalasiLaporanTerlambat(): Promise<void> {
+  const sekarangIso = new Date().toISOString();
+
+  const { data: terlambatList } = await supabase
+    .from("laporan")
+    .select("id_laporan, status")
+    .in("status", ["menunggu_verifikasi", "diproses"])
+    .lt("tenggat_sla", sekarangIso)
+    .is("deleted_at", null);
+
+  if (!terlambatList || terlambatList.length === 0) return;
+
+  const ids = terlambatList.map((l) => l.id_laporan);
+
+  const { data: terupdate } = await supabase
+    .from("laporan")
+    .update({ status: "tereskalasi" })
+    .in("id_laporan", ids)
+    .in("status", ["menunggu_verifikasi", "diproses"])
+    .select("id_laporan, status");
+
+  if (!terupdate || terupdate.length === 0) return;
+
+  const updatedIds = terupdate.map((u) => u.id_laporan);
+  const statusLamaMap = new Map(
+    terlambatList.map((l) => [l.id_laporan, l.status])
+  );
+
+  await Promise.all([
+    supabase
+      .from("periode_sla")
+      .update({ waktu_eskalasi: sekarangIso })
+      .in("id_laporan", updatedIds)
+      .is("waktu_akhir", null)
+      .is("waktu_eskalasi", null),
+    supabase.from("riwayat_status").insert(
+      updatedIds.map((id) => ({
+        id_laporan: id,
+        status_lama: statusLamaMap.get(id) || "diproses",
+        status_baru: "tereskalasi",
+        id_pelaku: null,
+        catatan: "Lewat tenggat. Pimpinan dan petugas diberi tahu.",
+        is_publik: true,
+      }))
+    ),
+  ]);
+}

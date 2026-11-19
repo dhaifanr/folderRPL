@@ -3,7 +3,11 @@ import { redirect } from "next/navigation";
 import HeaderPimpinan from "@/components/pimpinan/HeaderPimpinan";
 import { getMasterData, supabase } from "@/lib/supabase";
 import { hitungSla, kodeLaporan, type StatusLaporan } from "@/lib/laporan";
-import { ambilUnitPimpinan, bacaSesiPimpinan } from "@/lib/pimpinan";
+import {
+  ambilUnitPimpinan,
+  bacaSesiPimpinan,
+  eskalasiLaporanTerlambat,
+} from "@/lib/pimpinan";
 import LaporanTereskalasiClient, {
   type BarisTereskalasi,
 } from "./LaporanTereskalasiClient";
@@ -18,6 +22,9 @@ export const dynamic = "force-dynamic";
 export default async function LaporanTereskalasiPage() {
   const sesi = await bacaSesiPimpinan();
   if (!sesi) redirect("/login");
+
+  // Eskalasi otomatis laporan aktif yang sudah melewati tenggat_sla
+  await eskalasiLaporanTerlambat();
 
   const [unit, { katMap, wilMap }, { data: laporanList, error }] = await Promise.all([
     ambilUnitPimpinan(sesi.id_pengguna, sesi.id_unit_layanan),
