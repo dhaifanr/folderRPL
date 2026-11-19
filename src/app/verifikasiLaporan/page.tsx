@@ -63,7 +63,9 @@ export default async function VerifikasiLaporanPage({ searchParams }: Props) {
       ? Promise.resolve({ data: null })
       : supabase
           .from("laporan")
-          .select("*")
+          .select(
+            "id_laporan, id_pelapor, id_kategori, id_wilayah, judul, deskripsi, alamat_deskriptif, status, tanggal_lapor, tenggat_sla, is_anonim, waktu_verifikasi, alasan_moderasi"
+          )
           .eq("id_laporan", idLaporan)
           .is("deleted_at", null)
           .maybeSingle(),
@@ -110,7 +112,7 @@ export default async function VerifikasiLaporanPage({ searchParams }: Props) {
       .order("waktu_unggah"),
     supabase
       .from("periode_sla")
-      .select("*")
+      .select("id_periode_sla, urutan_periode, jenis_periode, waktu_mulai, durasi_sla_jam, tenggat, waktu_akhir, waktu_eskalasi")
       .eq("id_laporan", laporan.id_laporan)
       .order("urutan_periode"),
     supabase

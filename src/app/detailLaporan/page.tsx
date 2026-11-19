@@ -45,8 +45,12 @@ export default async function DetailLaporanPage({ searchParams }: DetailLaporanP
     }
   }
 
-  // Cari laporan dari database Supabase
-  let query = supabase.from("laporan").select("*");
+  // Cari laporan dari database Supabase (hanya kolom yang diperlukan)
+  let query = supabase
+    .from("laporan")
+    .select(
+      "id_laporan, id_pelapor, id_kategori, id_wilayah, judul, deskripsi, alamat_deskriptif, latitude, longitude, status, tanggal_lapor, tenggat_sla, is_anonim"
+    );
   if (!isNaN(numericId) && numericId > 0) {
     query = query.eq("id_laporan", numericId);
   } else {

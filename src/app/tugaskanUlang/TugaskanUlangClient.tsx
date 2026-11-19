@@ -165,6 +165,8 @@ export default function TugaskanUlangClient({
                     <img
                       src={f.url}
                       alt={f.label}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover"
                     />
                   </div>
