@@ -101,6 +101,7 @@ export default async function HomePage({
     if (r.status === "diproses") statusLabel = "Diproses";
     else if (r.status === "ditangani") statusLabel = "Menunggu Konfirmasi";
     else if (r.status === "tereskalasi") statusLabel = "Tereskalasi";
+    else if (r.status === "ditolak") statusLabel = "Ditolak";
     else if (r.status === "selesai") statusLabel = "Selesai";
 
     return {

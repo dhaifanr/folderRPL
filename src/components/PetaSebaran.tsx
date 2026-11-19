@@ -195,7 +195,7 @@ export default function PetaSebaran({
         const isSelected = String(t.id) === String(selectedId);
 
         // Penentuan warna pin berdasarkan status laporan
-        // Menunggu Verifikasi (kuning), Diproses (biru), Ditangani/Konfirmasi (ungu), Tereskalasi (oranye), Selesai (hijau)
+        // Menunggu Verifikasi (kuning), Diproses (biru), Ditangani/Konfirmasi (ungu), Tereskalasi (oranye), Ditolak (merah), Selesai (hijau)
         let pinColor = "#eab308"; // Kuning default untuk laporan baru yang menunggu verifikasi
         const st = (t.status || "").toLowerCase();
         if (st.includes("verifikasi")) {
@@ -204,6 +204,8 @@ export default function PetaSebaran({
           pinColor = "#9333ea"; // Ungu
         } else if (st.includes("eskalasi")) {
           pinColor = "#ea580c"; // Oranye
+        } else if (st.includes("tolak")) {
+          pinColor = "#dc2626"; // Merah
         } else if (st.includes("selesai")) {
           pinColor = "#16a34a"; // Hijau
         } else if (st.includes("proses") || st.includes("tangani")) {

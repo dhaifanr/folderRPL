@@ -69,11 +69,12 @@ export default async function PetaLaporanPage() {
     if (r.status === "diproses") statusLabel = "Diproses";
     else if (r.status === "ditangani") statusLabel = "Menunggu Konfirmasi";
     else if (r.status === "tereskalasi") statusLabel = "Tereskalasi";
+    else if (r.status === "ditolak") statusLabel = "Ditolak";
     else if (r.status === "selesai") statusLabel = "Selesai";
 
     let slaTeks = "Sisa 2 hari";
-    if (r.status === "selesai") {
-      slaTeks = "Selesai";
+    if (r.status === "selesai" || r.status === "ditolak") {
+      slaTeks = r.status === "ditolak" ? "Ditolak" : "Selesai";
     } else if (r.tenggat_sla) {
       const sisaMs = new Date(r.tenggat_sla).getTime() - Date.now();
       const sisaJam = Math.round(sisaMs / (1000 * 60 * 60));
