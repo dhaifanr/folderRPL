@@ -145,15 +145,16 @@ export default async function DetailLaporanPage({ searchParams }: DetailLaporanP
   if (laporanData.status === "diproses") statusLabel = "Diproses";
   else if (laporanData.status === "ditangani") statusLabel = "Menunggu Konfirmasi";
   else if (laporanData.status === "tereskalasi") statusLabel = "Tereskalasi";
+  else if (laporanData.status === "ditolak") statusLabel = "Ditolak";
   else if (laporanData.status === "selesai") statusLabel = "Selesai";
 
   // Hitung SLA
   let slaKondisi = "Aman";
   let slaTeks = "Sisa 2 hari";
 
-  if (laporanData.status === "selesai") {
+  if (laporanData.status === "selesai" || laporanData.status === "ditolak") {
     slaKondisi = "Selesai";
-    slaTeks = "Selesai";
+    slaTeks = laporanData.status === "ditolak" ? "Ditolak" : "Selesai";
   } else if (laporanData.tenggat_sla) {
     const sisaMs = new Date(laporanData.tenggat_sla).getTime() - Date.now();
     const sisaJam = Math.round(sisaMs / (1000 * 60 * 60));
@@ -176,6 +177,7 @@ export default async function DetailLaporanPage({ searchParams }: DetailLaporanP
     if (rw.status_baru === "diproses") rwStatus = "Diproses";
     else if (rw.status_baru === "ditangani") rwStatus = "Menunggu Konfirmasi";
     else if (rw.status_baru === "tereskalasi") rwStatus = "Tereskalasi";
+    else if (rw.status_baru === "ditolak") rwStatus = "Ditolak";
     else if (rw.status_baru === "selesai") rwStatus = "Selesai";
 
     const waktuStr = new Date(rw.waktu_perubahan).toLocaleDateString("id-ID", {

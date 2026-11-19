@@ -205,9 +205,9 @@ export async function GET(request) {
       let slaTipe = "aman";
       let slaTeks = "Sisa 2 hari";
 
-      if (row.status === "selesai") {
+      if (row.status === "selesai" || row.status === "ditolak") {
         slaTipe = "selesai";
-        slaTeks = "Selesai";
+        slaTeks = row.status === "ditolak" ? "Ditolak" : "Selesai";
       } else if (row.tenggat_sla) {
         const sisaMs = new Date(row.tenggat_sla).getTime() - Date.now();
         const sisaJam = Math.round(sisaMs / (1000 * 60 * 60));

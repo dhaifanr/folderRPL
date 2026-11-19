@@ -66,15 +66,16 @@ export default async function LaporanSayaPage() {
         if (row.status === "diproses") statusLabel = "Diproses";
         else if (row.status === "ditangani") statusLabel = "Menunggu Konfirmasi";
         else if (row.status === "tereskalasi") statusLabel = "Tereskalasi";
+        else if (row.status === "ditolak") statusLabel = "Ditolak";
         else if (row.status === "selesai") statusLabel = "Selesai";
         else if (row.status === "menunggu_verifikasi") statusLabel = "Menunggu Verifikasi";
 
         let slaTipe: LaporanItem["slaTipe"] = "aman";
         let slaTeks = "Sisa 2 hari";
 
-        if (row.status === "selesai") {
+        if (row.status === "selesai" || row.status === "ditolak") {
           slaTipe = "selesai";
-          slaTeks = "Selesai";
+          slaTeks = row.status === "ditolak" ? "Ditolak" : "Selesai";
         } else if (row.tenggat_sla) {
           const sisaMs = new Date(row.tenggat_sla).getTime() - Date.now();
           const sisaJam = Math.round(sisaMs / (1000 * 60 * 60));

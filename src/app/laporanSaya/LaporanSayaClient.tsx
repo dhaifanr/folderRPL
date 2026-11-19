@@ -15,6 +15,7 @@ export type LaporanItem = {
     | "Diproses"
     | "Tereskalasi"
     | "Menunggu Verifikasi"
+    | "Ditolak"
     | "Selesai";
   slaTeks: string;
   slaTipe: "aman" | "mendekati" | "terlambat" | "selesai";
@@ -394,6 +395,7 @@ function StatusBadge({
     | "Diproses"
     | "Tereskalasi"
     | "Menunggu Verifikasi"
+    | "Ditolak"
     | "Selesai";
 }) {
   switch (status) {
@@ -419,6 +421,12 @@ function StatusBadge({
       return (
         <span className="inline-flex items-center rounded-full bg-amber-100 px-3 py-1 text-[13px] font-semibold text-amber-900">
           Menunggu Verifikasi
+        </span>
+      );
+    case "Ditolak":
+      return (
+        <span className="inline-flex items-center rounded-full bg-red-100 px-3 py-1 text-[13px] font-semibold text-red-900">
+          Ditolak
         </span>
       );
     case "Selesai":
