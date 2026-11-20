@@ -33,6 +33,28 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# database schemas, dumps & local DBs
+supabase-schema.sql
+*.sql
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.bak
+
+# keys, certificates & credentials
+*.key
+*.crt
+*.p12
+*.pfx
+service-account*.json
+*credentials*.json
+*secret*
+
+# internal agent docs
+CLAUDE.md
+AGENTS.md
+
 # vercel
 .vercel
 
