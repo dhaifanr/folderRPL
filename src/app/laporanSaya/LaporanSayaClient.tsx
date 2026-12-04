@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import HeaderWarga from "@/components/HeaderWarga";
+import AtmosphericGlow from "@/components/AtmosphericGlow";
 
 export type LaporanItem = {
   id: string;
@@ -104,7 +105,8 @@ export default function LaporanSayaClient({
   }, [daftarLaporan, cari, filterStatus, filterKategori, filterKecamatan]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg-brand-lembut)]">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#f8fafc]">
+      <AtmosphericGlow />
       {/* Header Khusus Warga Sesuai Desain WF-05 */}
       <HeaderWarga
         menuAktif="laporanSaya"
@@ -112,7 +114,7 @@ export default function LaporanSayaClient({
         peran={peranPengguna}
       />
 
-      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-[24px] px-6 pb-[48px] pt-[32px] lg:px-[80px]">
+      <main className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-[24px] px-6 pb-[48px] pt-[32px] lg:px-[80px]">
         {/* Baris Judul & Tombol Buat Laporan (node 71:4198) */}
         <section className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-1">

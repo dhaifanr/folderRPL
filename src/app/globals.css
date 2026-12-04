@@ -198,3 +198,8 @@ html.mode-ramah header button {
   white-space: nowrap !important;
 }
 
+html.mode-ramah *:focus-visible {
+  outline: 3px solid #f59e0b !important;
+  outline-offset: 2px !important;
+}
+

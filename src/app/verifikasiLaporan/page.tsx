@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import BadgeStatus from "@/components/petugas/BadgeStatus";
 import HeaderPetugas from "@/components/petugas/HeaderPetugas";
+import AtmosphericGlow from "@/components/AtmosphericGlow";
 import LabelSla from "@/components/petugas/LabelSla";
 import { getMasterData, supabase } from "@/lib/supabase";
 import {
@@ -182,10 +183,11 @@ export default async function VerifikasiLaporanPage({ searchParams }: Props) {
     : "—";
 
   return (
-    <div className="flex flex-1 flex-col bg-bg-brand-lembut">
+    <div className="relative flex min-h-screen flex-1 flex-col overflow-hidden bg-[#f8fafc]">
+      <AtmosphericGlow />
       <HeaderPetugas menuAktif="antrean" nama={sesi.nama} />
 
-      <main className="flex w-full flex-col gap-6 px-4 pt-8 pb-12 sm:px-20">
+      <main className="relative z-10 flex w-full flex-col gap-6 px-4 pt-8 pb-12 sm:px-20">
         <nav aria-label="Jejak navigasi" className="text-sm leading-5 text-teks-brand">
           <Link href="/antreanVerifikasi" className="hover:underline">
             Antrean verifikasi

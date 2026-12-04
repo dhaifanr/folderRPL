@@ -27,7 +27,7 @@ export default function PopUpBerhasil({ judul, pesan, onTutup }: PopUpBerhasilPr
         aria-modal="true"
         aria-labelledby="popup-judul"
         onClick={(e) => e.stopPropagation()}
-        className="flex w-full max-w-[546px] flex-col items-end gap-2 rounded-sudut-lg border border-garis-default bg-bg-permukaan px-2 pt-2 pb-10 shadow-kartu"
+        className="flex w-full max-w-[546px] flex-col items-end gap-2 rounded-[24px] border border-white/80 bg-gradient-to-b from-blue-50/80 via-white to-white px-4 pt-4 pb-10 shadow-[0_20px_50px_rgba(15,23,42,0.14)]"
       >
         <button
           type="button"

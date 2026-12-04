@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import HeaderAdmin from "@/components/admin/HeaderAdmin";
+import AtmosphericGlow from "@/components/AtmosphericGlow";
 import { bacaSesiAdmin } from "@/lib/admin";
 import { supabase } from "@/lib/supabase";
 import WilayahClient, { type WilayahItem } from "./WilayahClient";
@@ -46,9 +47,12 @@ export default async function WilayahPage() {
   }));
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg-brand-lembut)]">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#f8fafc]">
+      <AtmosphericGlow />
       <HeaderAdmin menuAktif="akunUnit" nama={sesi.nama} />
-      <WilayahClient initialWilayah={wilayahList} />
+      <div className="relative z-10 flex flex-1 flex-col">
+        <WilayahClient initialWilayah={wilayahList} />
+      </div>
     </div>
   );
 }

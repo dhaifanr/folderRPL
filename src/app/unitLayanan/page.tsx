@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import HeaderAdmin from "@/components/admin/HeaderAdmin";
+import AtmosphericGlow from "@/components/AtmosphericGlow";
 import { bacaSesiAdmin } from "@/lib/admin";
 import { getMasterData, supabase } from "@/lib/supabase";
 import UnitLayananClient, {
@@ -68,14 +69,17 @@ export default async function UnitLayananPage() {
     .map((p) => ({ id: p.id_pengguna, nama: p.nama }));
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg-brand-lembut)]">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#f8fafc]">
+      <AtmosphericGlow />
       <HeaderAdmin menuAktif="akunUnit" nama={sesi.nama} />
-      <UnitLayananClient
+      <div className="relative z-10 flex flex-1 flex-col">
+        <UnitLayananClient
         initialUnits={unitList}
         wilayahList={wilList.map((w) => ({ id: w.id_wilayah, nama: w.nama_wilayah }))}
         opsiPimpinan={opsiPimpinan}
         opsiKoordinator={opsiKoordinator}
-      />
+        />
+      </div>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import HeaderPimpinan from "@/components/pimpinan/HeaderPimpinan";
+import AtmosphericGlow from "@/components/AtmosphericGlow";
 import { getMasterData, supabase } from "@/lib/supabase";
 import { formatTanggal, hitungSla, kodeLaporan, type StatusLaporan } from "@/lib/laporan";
 import { ambilUnitPimpinan, bacaSesiPimpinan } from "@/lib/pimpinan";
@@ -219,9 +220,11 @@ export default async function TugaskanUlangPage({
   }));
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg-brand-lembut)]">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#f8fafc]">
+      <AtmosphericGlow />
       <HeaderPimpinan menuAktif="tereskalasi" nama={sesi.nama} />
-      <TugaskanUlangClient
+      <div className="relative z-10 flex flex-1 flex-col">
+        <TugaskanUlangClient
         idLaporan={laporan.id_laporan}
         kode={kode}
         judul={laporan.judul}
@@ -244,7 +247,8 @@ export default async function TugaskanUlangPage({
         }
         tenggatLama={formatTanggal(laporan.tenggat_sla)}
         namaUnit={namaUnitLaporan}
-      />
+        />
+      </div>
     </div>
   );
 }

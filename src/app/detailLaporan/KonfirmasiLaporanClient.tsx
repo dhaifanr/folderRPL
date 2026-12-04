@@ -7,6 +7,7 @@ import Tombol from "@/components/Tombol";
 import PetaSebaran from "@/components/PetaSebaran";
 import ModalPopUp, { TipePopUp } from "@/components/ModalPopUp";
 import KartuPenilaian from "@/components/KartuPenilaian";
+import AtmosphericGlow from "@/components/AtmosphericGlow";
 
 export type PeriodeItem = {
   periode: string;
@@ -42,6 +43,7 @@ export type KonfirmasiProps = {
   initialStatus?: string;
   initialRating?: number | null;
   initialUlasan?: string | null;
+  selesaiOtomatis?: boolean;
   initialPeriodeList?: PeriodeItem[];
   initialRiwayatList?: RiwayatItem[];
 };
@@ -65,6 +67,7 @@ export default function KonfirmasiLaporanClient({
   initialStatus = "Menunggu Konfirmasi",
   initialRating = null,
   initialUlasan = null,
+  selesaiOtomatis = false,
   initialRiwayatList = [],
 }: KonfirmasiProps) {
   const [alasanTidakSesuai, setAlasanTidakSesuai] = useState("");
@@ -72,6 +75,29 @@ export default function KonfirmasiLaporanClient({
   const [loadingAksi, setLoadingAksi] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [popUpAktif, setPopUpAktif] = useState<TipePopUp | null>(null);
+
+  async function handleReopen() {
+    setErrorMsg(null);
+    setLoadingAksi(true);
+    try {
+      const res = await fetch("/api/laporan/konfirmasi", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id_laporan: idLaporan,
+          tindakan: "reopen",
+          alasan: "Pelapor membuka kembali laporan yang diselesaikan otomatis.",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Gagal membuka ulang laporan.");
+      setStatusLaporan("Diproses");
+    } catch (err: any) {
+      setErrorMsg(err.message || "Gagal membuka ulang laporan.");
+    } finally {
+      setLoadingAksi(false);
+    }
+  }
 
   const [riwayatList, setRiwayatList] = useState<RiwayatItem[]>(initialRiwayatList);
 
@@ -159,7 +185,8 @@ export default function KonfirmasiLaporanClient({
   ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg-brand-lembut)]">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#f8fafc]">
+      <AtmosphericGlow />
       {/* Header Warga */}
       <HeaderWarga
         menuAktif="laporanSaya"
@@ -177,7 +204,7 @@ export default function KonfirmasiLaporanClient({
         />
       )}
 
-      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-[24px] px-6 pb-[48px] pt-[32px] lg:px-[80px]">
+      <main className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-[24px] px-6 pb-[48px] pt-[32px] lg:px-[80px]">
         {/* Breadcrumb Navigasi */}
         <nav
           aria-label="Breadcrumb"
@@ -232,6 +259,25 @@ export default function KonfirmasiLaporanClient({
           <p className="text-[14px] font-normal leading-[20px] text-[var(--teks-sekunder)]">
             {kodeLaporan} · {kategori} · {lokasi} · Dilaporkan {tanggalLapor}
           </p>
+          {/* Banner Selesai (otomatis) + Buka Ulang Laporan (FR-017 / Figma 519:6400) */}
+          {statusLaporan === "Selesai" && selesaiOtomatis && (
+            <div className="mt-2 flex w-full flex-col items-start gap-3 rounded-[16px] border border-white/80 bg-white/95 p-6 shadow-[0_8px_28px_rgba(15,23,42,0.06)]">
+              <h2 className="text-[20px] font-bold leading-[28px] text-[var(--teks-utama)]">
+                Selesai (otomatis)
+              </h2>
+              <p className="text-[14px] leading-[20px] text-[var(--teks-sekunder)]">
+                Anda belum mengonfirmasi selama 7 hari (pengingat dikirim pada hari ke-3 dan ke-6), sehingga laporan diselesaikan otomatis. Jika hasil belum sesuai, Anda dapat membuka ulang dalam 3 hari.
+              </p>
+              <button
+                type="button"
+                disabled={loadingAksi}
+                onClick={handleReopen}
+                className="flex min-h-[48px] cursor-pointer items-center justify-center rounded-[10px] bg-[#0c4a6e] px-5 text-[15px] font-bold text-white transition-colors hover:bg-[#075985] disabled:opacity-50"
+              >
+                {loadingAksi ? "Memproses…" : "Buka ulang laporan"}
+              </button>
+            </div>
+          )}
         </section>
 
         {/* Alert Error */}
@@ -306,7 +352,26 @@ export default function KonfirmasiLaporanClient({
                   </div>
                 </div>
               </div>
-            </section>
+              {/* Banner Selesai (otomatis) + Buka Ulang Laporan (FR-017 / Figma 519:6400) */}
+          {statusLaporan === "Selesai" && selesaiOtomatis && (
+            <div className="mt-2 flex w-full flex-col items-start gap-3 rounded-[16px] border border-white/80 bg-white/95 p-6 shadow-[0_8px_28px_rgba(15,23,42,0.06)]">
+              <h2 className="text-[20px] font-bold leading-[28px] text-[var(--teks-utama)]">
+                Selesai (otomatis)
+              </h2>
+              <p className="text-[14px] leading-[20px] text-[var(--teks-sekunder)]">
+                Anda belum mengonfirmasi selama 7 hari (pengingat dikirim pada hari ke-3 dan ke-6), sehingga laporan diselesaikan otomatis. Jika hasil belum sesuai, Anda dapat membuka ulang dalam 3 hari.
+              </p>
+              <button
+                type="button"
+                disabled={loadingAksi}
+                onClick={handleReopen}
+                className="flex min-h-[48px] cursor-pointer items-center justify-center rounded-[10px] bg-[#0c4a6e] px-5 text-[15px] font-bold text-white transition-colors hover:bg-[#075985] disabled:opacity-50"
+              >
+                {loadingAksi ? "Memproses…" : "Buka ulang laporan"}
+              </button>
+            </div>
+          )}
+        </section>
 
             {/* Deskripsi Laporan */}
             {deskripsiLaporan && (
@@ -317,7 +382,26 @@ export default function KonfirmasiLaporanClient({
                 <p className="whitespace-pre-line text-[16px] font-normal leading-[24px] text-[var(--teks-sekunder)]">
                   {deskripsiLaporan}
                 </p>
-              </section>
+                {/* Banner Selesai (otomatis) + Buka Ulang Laporan (FR-017 / Figma 519:6400) */}
+          {statusLaporan === "Selesai" && selesaiOtomatis && (
+            <div className="mt-2 flex w-full flex-col items-start gap-3 rounded-[16px] border border-white/80 bg-white/95 p-6 shadow-[0_8px_28px_rgba(15,23,42,0.06)]">
+              <h2 className="text-[20px] font-bold leading-[28px] text-[var(--teks-utama)]">
+                Selesai (otomatis)
+              </h2>
+              <p className="text-[14px] leading-[20px] text-[var(--teks-sekunder)]">
+                Anda belum mengonfirmasi selama 7 hari (pengingat dikirim pada hari ke-3 dan ke-6), sehingga laporan diselesaikan otomatis. Jika hasil belum sesuai, Anda dapat membuka ulang dalam 3 hari.
+              </p>
+              <button
+                type="button"
+                disabled={loadingAksi}
+                onClick={handleReopen}
+                className="flex min-h-[48px] cursor-pointer items-center justify-center rounded-[10px] bg-[#0c4a6e] px-5 text-[15px] font-bold text-white transition-colors hover:bg-[#075985] disabled:opacity-50"
+              >
+                {loadingAksi ? "Memproses…" : "Buka ulang laporan"}
+              </button>
+            </div>
+          )}
+        </section>
             )}
 
             {/* Peta Lokasi */}
@@ -337,7 +421,26 @@ export default function KonfirmasiLaporanClient({
                 zoom={16}
                 className="h-[280px] w-full"
               />
-            </section>
+              {/* Banner Selesai (otomatis) + Buka Ulang Laporan (FR-017 / Figma 519:6400) */}
+          {statusLaporan === "Selesai" && selesaiOtomatis && (
+            <div className="mt-2 flex w-full flex-col items-start gap-3 rounded-[16px] border border-white/80 bg-white/95 p-6 shadow-[0_8px_28px_rgba(15,23,42,0.06)]">
+              <h2 className="text-[20px] font-bold leading-[28px] text-[var(--teks-utama)]">
+                Selesai (otomatis)
+              </h2>
+              <p className="text-[14px] leading-[20px] text-[var(--teks-sekunder)]">
+                Anda belum mengonfirmasi selama 7 hari (pengingat dikirim pada hari ke-3 dan ke-6), sehingga laporan diselesaikan otomatis. Jika hasil belum sesuai, Anda dapat membuka ulang dalam 3 hari.
+              </p>
+              <button
+                type="button"
+                disabled={loadingAksi}
+                onClick={handleReopen}
+                className="flex min-h-[48px] cursor-pointer items-center justify-center rounded-[10px] bg-[#0c4a6e] px-5 text-[15px] font-bold text-white transition-colors hover:bg-[#075985] disabled:opacity-50"
+              >
+                {loadingAksi ? "Memproses…" : "Buka ulang laporan"}
+              </button>
+            </div>
+          )}
+        </section>
 
             {/* Riwayat Penanganan */}
             <section className="flex w-full flex-col gap-[8px] rounded-[12px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] p-[24px] shadow-sm">
@@ -401,7 +504,26 @@ export default function KonfirmasiLaporanClient({
                   })
                 )}
               </div>
-            </section>
+              {/* Banner Selesai (otomatis) + Buka Ulang Laporan (FR-017 / Figma 519:6400) */}
+          {statusLaporan === "Selesai" && selesaiOtomatis && (
+            <div className="mt-2 flex w-full flex-col items-start gap-3 rounded-[16px] border border-white/80 bg-white/95 p-6 shadow-[0_8px_28px_rgba(15,23,42,0.06)]">
+              <h2 className="text-[20px] font-bold leading-[28px] text-[var(--teks-utama)]">
+                Selesai (otomatis)
+              </h2>
+              <p className="text-[14px] leading-[20px] text-[var(--teks-sekunder)]">
+                Anda belum mengonfirmasi selama 7 hari (pengingat dikirim pada hari ke-3 dan ke-6), sehingga laporan diselesaikan otomatis. Jika hasil belum sesuai, Anda dapat membuka ulang dalam 3 hari.
+              </p>
+              <button
+                type="button"
+                disabled={loadingAksi}
+                onClick={handleReopen}
+                className="flex min-h-[48px] cursor-pointer items-center justify-center rounded-[10px] bg-[#0c4a6e] px-5 text-[15px] font-bold text-white transition-colors hover:bg-[#075985] disabled:opacity-50"
+              >
+                {loadingAksi ? "Memproses…" : "Buka ulang laporan"}
+              </button>
+            </div>
+          )}
+        </section>
           </div>
 
           {/* Kolom Kanan: Konfirmasi Hasil (Story 2.3) & Penilaian Layanan (Story 2.4) + Info Laporan */}

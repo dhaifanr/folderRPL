@@ -47,7 +47,7 @@ export default function HeaderPimpinan({ menuAktif, nama }: HeaderPimpinanProps)
         onKonfirmasiSekunder={handleKeluar}
       />
 
-      <header className="w-full shrink-0 border-b border-[var(--garis-default)] bg-[var(--bg-brand-lembut)]/60 bg-white">
+      <header className="relative z-20 w-full shrink-0 border-b border-[var(--garis-default)] bg-white/70 backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between px-4 sm:px-8">
           <div className="flex h-full items-center gap-6 sm:gap-10">
             <Link

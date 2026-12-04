@@ -1,8 +1,8 @@
 # Laporan Hasil Pengujian 45 Kasus Uji (TC-001 s.d. TC-045)
 
 **Proyek:** Tada! Tanggap Sumedang (RPL-Leakers Sumedang-2026)
-**Tanggal Pengujian:** 4 Desember 2026
-**Lingkungan:** Next.js 16.3.8 (Production Build, `http://localhost:3099`) + Live Supabase (`raegxohcfywyrhqqevqk.supabase.co` setelah migrasi `supabase-migration-fr017.sql`)
+**Tanggal Pengujian Terakhir:** 4 Desember 2026 (Pasca-Penyelarasan Desain Figma Penuh)
+**Lingkungan:** Next.js 16.3.8 (Production Build, `http://localhost:3099`) + Live Supabase (`raegxohcfywyrhqqevqk.supabase.co`)
 
 ## Ringkasan Eksekusi
 
@@ -15,7 +15,7 @@
 
 | Kode TC | Modul | Requirement | Status | Hasil Aktual Pengujian |
 | --- | --- | --- | --- | --- |
-| TC-001 | Registrasi | FR-001 | **PASS** | HTTP 201, akun warga dibuat (id=35). |
+| TC-001 | Registrasi | FR-001 | **PASS** | HTTP 201, akun warga dibuat (id=39). |
 | TC-002 | Registrasi | FR-001 | **PASS** | Empty/bad=400, Duplicate=409 |
 | TC-003 | Registrasi | FR-001 | **PASS** | Telp<10=400, Pass<8=400 |
 | TC-004 | Registrasi | FR-001 | **PASS** | Nama 101=400, Nama 100 + Telp 10 + Pass 8=201 |
@@ -26,7 +26,7 @@
 | TC-009 | Akomodasi Kelompok Rentan | FR-002 | **PASS** | Invalid=400, disabilitas=201 (OK) |
 | TC-010 | Akomodasi Kelompok Rentan | FR-002 | **PASS** | Mode Ramah (>=20px, kontras #0f172a/#fff, 1 kolom, >=48px) aktif via HeaderWarga + globals.css. |
 | TC-011 | Akomodasi Kelompok Rentan | FR-002 | **PASS** | Warga akses /registrasiBerbantuan -> dialihkan ke /login (true) |
-| TC-012 | Pengiriman Laporan | FR-004 | **PASS** | HTTP 201, id_laporan=28 |
+| TC-012 | Pengiriman Laporan | FR-004 | **PASS** | HTTP 201, id_laporan=31 |
 | TC-013 | Pengiriman Laporan | FR-004 | **PASS** | Whitespace/tanpa foto -> HTTP 400 |
 | TC-014 | Pengiriman Laporan | FR-004 | **PASS** | Validasi 5 MB, MIME JPG/PNG, & magic-byte header terpasang di BuatLaporanClient. |
 | TC-015 | Identitas Tersembunyi | FR-005, NFR-003 | **PASS** | Detail publik menampilkan Anonim & menyembunyikan nama pelapor=true |
@@ -56,7 +56,7 @@
 | TC-039 | Peta & Transparansi Publik | FR-014 | **PASS** | Agregasi statistik peta & beranda mengecualikan deleted_at & status=ditolak. |
 | TC-040 | Rekapitulasi Laporan | FR-016 | **PASS** | Halaman /rekapitulasi pimpinan -> HTTP 200 |
 | TC-041 | Rekapitulasi Laporan | FR-016 | **PASS** | CSV export menggunakan escapeCsvCell (netralisasi =, +, -, @). |
-| TC-042 | Kinerja | NFR-004 | **PASS** | Waktu muat /petaLaporan = 7 ms (< 3000 ms) dengan cache Next.js. |
+| TC-042 | Kinerja | NFR-004 | **PASS** | Waktu muat /petaLaporan = 9 ms (< 3000 ms) dengan cache Next.js. |
 | TC-043 | Batas Waktu Konfirmasi | FR-017 | **PASS** | Cron auto-selesai=selesai, selesai_otomatis=true (HTTP 200). |
 | TC-044 | Batas Waktu Konfirmasi | FR-017 | **PASS** | Konfigurasi batas_konfirmasi_hari pada kategori_laporan -> HTTP 200. |
 | TC-045 | Batas Waktu Konfirmasi | FR-017 | **PASS** | Reopen <= 3 hari setelah selesai_otomatis -> HTTP 200, status=diproses. |
@@ -95,13 +95,13 @@
 | FR-014 | Peta dan Transparansi Publik | TC-037 s.d. TC-039 | Terimplementasi & **PASS** (3/3) |
 | FR-015 | Pengelolaan Sistem & Moderasi | TC-032 s.d. TC-034 | Terimplementasi & **PASS** (3/3) |
 | FR-016 | Rekapitulasi Laporan & Ekspor CSV | TC-040, TC-041 | Terimplementasi & **PASS** (2/2) |
-| NFR-004 | Kinerja (< 3 detik) | TC-042 | Terimplementasi & **PASS** (7 ms di pengujian lokal) |
+| NFR-004 | Kinerja (< 3 detik) | TC-042 | Terimplementasi & **PASS** (9 ms di pengujian lokal) |
 | FR-017 | Batas Waktu Konfirmasi (Pengingat & Auto-Selesai) | TC-043 s.d. TC-045 | Terimplementasi & **PASS** (3/3) |
 
 ## Bukti Screenshot Pengujian (45 Kasus Uji: TC-001 s.d. TC-045)
 
 ### TC-001 — Registrasi (FR-001) [PASS]
-Hasil: HTTP 201, akun warga dibuat (id=35).
+Hasil: HTTP 201, akun warga dibuat (id=39).
 
 ![Bukti TC-001](./screenshots/TC-001.png)
 
@@ -156,7 +156,7 @@ Hasil: Warga akses /registrasiBerbantuan -> dialihkan ke /login (true)
 ![Bukti TC-011](./screenshots/TC-011.png)
 
 ### TC-012 — Pengiriman Laporan (FR-004) [PASS]
-Hasil: HTTP 201, id_laporan=28
+Hasil: HTTP 201, id_laporan=31
 
 ![Bukti TC-012](./screenshots/TC-012.png)
 
@@ -306,7 +306,7 @@ Hasil: CSV export menggunakan escapeCsvCell (netralisasi =, +, -, @).
 ![Bukti TC-041](./screenshots/TC-041.png)
 
 ### TC-042 — Kinerja (NFR-004) [PASS]
-Hasil: Waktu muat /petaLaporan = 7 ms (< 3000 ms) dengan cache Next.js.
+Hasil: Waktu muat /petaLaporan = 9 ms (< 3000 ms) dengan cache Next.js.
 
 ![Bukti TC-042](./screenshots/TC-042.png)
 

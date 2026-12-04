@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import HeaderPetugas from "@/components/petugas/HeaderPetugas";
+import AtmosphericGlow from "@/components/AtmosphericGlow";
 import { formatTanggal, hitungSla, kodeLaporan, type StatusLaporan } from "@/lib/laporan";
 import { bacaSesiPetugas } from "@/lib/petugas";
 import { getMasterData, supabase } from "@/lib/supabase";
@@ -202,9 +203,11 @@ export default async function TindakLanjutPage({
     : "Pimpinan Unit";
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg-brand-lembut)]">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#f8fafc]">
+      <AtmosphericGlow />
       <HeaderPetugas menuAktif="tugas" nama={sesi.nama} />
-      <TindakLanjutClient
+      <div className="relative z-10 flex flex-1 flex-col">
+        <TindakLanjutClient
         idLaporan={laporan.id_laporan}
         kode={kode}
         judul={laporan.judul}
@@ -225,7 +228,8 @@ export default async function TindakLanjutPage({
         tenggatInfo={formatTanggal(laporan.tenggat_sla)}
         pimpinanInfo={namaPimpinan}
         namaPetugas={sesi.nama}
-      />
+        />
+      </div>
     </div>
   );
 }

@@ -118,49 +118,28 @@ export default async function HomePage({
   });
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-[var(--bg-halaman)]">
-      {/* BAGIAN ATAS: Header Transparan + Hero + Kartu Metrik */}
-      <div className="relative w-full overflow-hidden bg-[#0b1324]">
-        {/* Latar Belakang Gambar Hero */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="relative mx-auto h-full max-w-[1440px]">
-            {/* Menara Kujang Jatigede (Sisi Kiri Bawah Blur — resolusi ringan karena diblur) */}
-            <div className="absolute bottom-0 left-0 top-[80px] w-[720px] opacity-85 blur-[14px] will-change-transform">
-              <Image
-                alt=""
-                src="/assets/menara-kujang-jatigede.webp"
-                fill
-                quality={45}
-                sizes="360px"
-                className="object-cover object-center"
-              />
-            </div>
+    <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-[#f8fafc]">
+      {/* BAGIAN ATAS: Hero Atmospheric Glow + 3D Megaphone + Pill Metric Cards */}
+      <div className="relative w-full overflow-hidden">
+        {/* Latar Belakang Glow Biru Figma (1.1 Beranda WF-10) */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          aria-hidden="true"
+          style={{
+            background:
+              "radial-gradient(ellipse 85% 95% at 15% 18%, #0c4aff 0%, #2563eb 38%, rgba(59,130,246,0.35) 68%, rgba(239,246,255,0.9) 92%, #f8fafc 100%)",
+          }}
+        />
+        <div
+          className="pointer-events-none absolute -right-[120px] -top-[80px] h-[520px] w-[620px] rounded-full opacity-70 blur-[90px]"
+          aria-hidden="true"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(219,234,254,0.4) 60%, transparent 100%)",
+          }}
+        />
 
-            {/* Masjid Agung Sumedang (Sisi Kanan Tajam) */}
-            <div className="absolute inset-y-0 right-[-40px] w-[1020px] opacity-95">
-              <Image
-                alt=""
-                src="/assets/masjid-agung-sumedang.webp"
-                fill
-                priority
-                quality={75}
-                sizes="(max-width: 1024px) 100vw, 960px"
-                className="object-cover object-center"
-              />
-            </div>
-
-            {/* Gradasi Gelap Kiri ke Kanan agar Teks Hero Kontras & Rapi */}
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  "linear-gradient(90deg, rgba(6,11,25,0.95) 0%, rgba(6,11,25,0.88) 38%, rgba(6,11,25,0.35) 68%, rgba(6,11,25,0.12) 100%)",
-              }}
-            />
-          </div>
-        </div>
-
-        {/* Glassmorphic Header — Sejajar penuh & otomatis mendeteksi status login user */}
+        {/* Glassmorphic Header */}
         <HeaderWarga
           menuAktif="beranda"
           transparan={true}
@@ -170,14 +149,14 @@ export default async function HomePage({
         />
 
         {/* Konten Hero & 4 Kartu Metrik */}
-        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col px-6 pb-[64px] pt-[72px] lg:px-[80px]">
-          <section className="flex w-full flex-col items-start justify-between gap-[48px] lg:flex-row lg:items-center">
-            <div className="flex max-w-[640px] flex-1 flex-col items-start gap-[20px]">
-              <h1 className="text-[32px] font-extrabold leading-[40px] text-white sm:text-[36px] sm:leading-[44px]">
+        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col px-6 pb-[56px] pt-[56px] lg:px-[80px]">
+          <section className="relative flex w-full flex-col items-center justify-between gap-[32px] lg:flex-row">
+            <div className="flex max-w-[600px] flex-1 flex-col items-start gap-[20px]">
+              <h1 className="text-[32px] font-extrabold leading-[40px] text-white sm:text-[38px] sm:leading-[46px]">
                 Laporkan masalah di sekitarmu, pantau sampai selesai
               </h1>
 
-              <p className="text-[16px] font-normal leading-[24px] text-white/90">
+              <p className="text-[16px] font-medium leading-[24px] text-white/95">
                 Tada! membantu warga Kabupaten Sumedang melaporkan jalan rusak,
                 lampu jalan mati, sampah, dan drainase tersumbat. Setiap laporan
                 punya batas waktu penanganan yang bisa kamu pantau.
@@ -186,35 +165,41 @@ export default async function HomePage({
               <div className="mt-1 flex flex-wrap items-center gap-[12px]">
                 <Link
                   href="/buatLaporan"
-                  className="flex h-[48px] items-center justify-center rounded-[10px] bg-[var(--brand-500)] px-[24px] text-[16px] font-semibold leading-[24px] text-white transition-colors hover:bg-[var(--brand-600)]"
+                  className="flex h-[48px] items-center justify-center rounded-[10px] bg-white px-[24px] text-[16px] font-semibold leading-[24px] text-[#1d4ed8] shadow-sm transition-colors hover:bg-blue-50"
                 >
                   Buat laporan
                 </Link>
                 <Link
                   href="/petaLaporan"
-                  className="flex h-[48px] items-center justify-center rounded-[10px] border border-white/60 bg-black/25 px-[24px] text-[16px] font-semibold leading-[24px] text-white backdrop-blur-[4px] transition-colors hover:bg-white/20"
+                  className="flex h-[48px] items-center justify-center rounded-[10px] border border-white/75 bg-white/10 px-[24px] text-[16px] font-semibold leading-[24px] text-white backdrop-blur-[4px] transition-colors hover:bg-white/20"
                 >
                   Lihat peta laporan
                 </Link>
               </div>
             </div>
 
-            {/* Ruang kanan agar visual Masjid Agung Sumedang terlihat proporsional */}
-            <div
-              className="hidden h-[280px] w-[520px] shrink-0 lg:block"
-              aria-hidden="true"
-            />
+            {/* Ilustrasi 3D Megaphone TADA! (Figma 519:6318) */}
+            <div className="relative flex w-full max-w-[460px] shrink-0 items-center justify-center lg:w-[460px]">
+              <Image
+                src="/images/megaphone-tada.png"
+                alt="Ilustrasi Megafon Tada!"
+                width={460}
+                height={380}
+                priority
+                className="h-auto w-full max-w-[440px] -rotate-[12deg] object-contain drop-shadow-[0_24px_40px_rgba(12,74,255,0.22)]"
+              />
+            </div>
           </section>
 
-          {/* Ringkasan Metrik Layanan */}
+          {/* Ringkasan Metrik Layanan (4 Pill Cards) */}
           <section
             aria-label="Ringkasan layanan dari database"
-            className="mt-[56px] grid w-full grid-cols-1 gap-[16px] sm:grid-cols-2 lg:grid-cols-4"
+            className="mt-[48px] grid w-full grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-4"
           >
             {metrics.map((metric) => (
               <div
                 key={metric.label}
-                className="flex flex-col items-start gap-[4px] rounded-[16px] border border-white/60 bg-white/85 p-[24px] shadow-sm backdrop-blur-md"
+                className="flex flex-col items-start gap-[4px] rounded-[48px] border border-white/80 bg-white/80 px-[32px] py-[22px] shadow-[0_10px_32px_rgba(12,74,255,0.08)] backdrop-blur-md"
               >
                 <p className="text-[14px] font-normal leading-[20px] text-[var(--teks-sekunder)]">
                   {metric.label}
@@ -230,28 +215,19 @@ export default async function HomePage({
 
       {/* BAGIAN BAWAH: Cara Kerja & Peta Laporan Terbaru */}
       <main className="relative flex-1 overflow-hidden">
-        {/* Latar Belakang Lembut Seksi Bawah */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <Image
-            alt=""
-            src="/assets/bg-section-2.webp"
-            fill
-            quality={65}
-            sizes="100vw"
-            className="object-cover object-top opacity-40"
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(180deg, rgba(239,246,255,0.65) 0%, rgba(239,246,255,0.92) 45%, rgba(248,250,252,0.98) 100%)",
-            }}
-          />
-        </div>
+        {/* Glow Lembut Seksi Bawah */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          aria-hidden="true"
+          style={{
+            background:
+              "radial-gradient(ellipse 90% 55% at 50% 95%, rgba(37,99,235,0.55) 0%, rgba(147,197,253,0.25) 45%, #f8fafc 85%)",
+          }}
+        />
 
-        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col px-6 pb-[72px] pt-[80px] lg:px-[80px]">
-          {/* Cara Kerja */}
-          <section className="flex w-full flex-col items-center gap-[36px]">
+        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col px-6 pb-[72px] pt-[56px] lg:px-[80px]">
+          {/* Cara Kerja (4 Pill Cards) */}
+          <section className="flex w-full flex-col items-center gap-[32px]">
             <h2 className="text-center text-[32px] font-extrabold leading-[40px] text-[var(--teks-utama)]">
               Cara kerja
             </h2>
@@ -260,12 +236,12 @@ export default async function HomePage({
               {WORKFLOW_STEPS.map((step) => (
                 <div
                   key={step.title}
-                  className="flex flex-col items-start gap-[8px] rounded-[12px] border border-[var(--garis-default)] bg-white/90 p-[20px] shadow-sm backdrop-blur-sm"
+                  className="flex flex-col items-start gap-[8px] rounded-[40px] border border-white/85 bg-white/85 px-[28px] py-[24px] shadow-[0_8px_28px_rgba(15,23,42,0.06)] backdrop-blur-md"
                 >
                   <h3 className="text-[18px] font-semibold leading-[26px] text-[var(--teks-utama)]">
                     {step.title}
                   </h3>
-                  <p className="text-[16px] font-normal leading-[24px] text-[var(--teks-sekunder)]">
+                  <p className="text-[15px] font-normal leading-[22px] text-[var(--teks-sekunder)]">
                     {step.description}
                   </p>
                 </div>
@@ -276,13 +252,13 @@ export default async function HomePage({
           {/* Peta 5 Laporan Terbaru di Sumedang */}
           <section
             id="peta-laporan"
-            className="mt-[88px] flex w-full flex-col items-center gap-[36px]"
+            className="mt-[72px] flex w-full flex-col items-center gap-[32px]"
           >
             <h2 className="text-center text-[32px] font-extrabold leading-[40px] text-[var(--teks-utama)]">
               Laporan terbaru di Sumedang
             </h2>
 
-            <div className="w-full">
+            <div className="w-full overflow-hidden rounded-[20px] border border-white/80 bg-white/90 shadow-[0_12px_36px_rgba(15,23,42,0.08)]">
               <PetaSebaran
                 titikList={titikList}
                 maxTitik={5}
@@ -294,9 +270,9 @@ export default async function HomePage({
         </div>
       </main>
 
-      {/* Footer — Sejajar penuh dengan Navbar & Konten (max-w-[1440px] px-6 lg:px-[80px]) */}
-      <footer className="relative z-10 w-full border-t border-[var(--garis-default)] bg-[var(--bg-lembut)]">
-        <div className="mx-auto flex min-h-[68px] w-full max-w-[1440px] flex-col items-start justify-between gap-2 px-6 py-[24px] text-[14px] font-normal leading-[20px] text-[var(--teks-samar)] sm:flex-row sm:items-center lg:px-[80px]">
+      {/* Footer — Transparan lembut di atas glow bawah Figma */}
+      <footer className="relative z-10 w-full border-t border-white/30 bg-white/40 backdrop-blur-sm">
+        <div className="mx-auto flex min-h-[68px] w-full max-w-[1440px] flex-col items-start justify-between gap-2 px-6 py-[24px] text-[14px] font-normal leading-[20px] text-[var(--teks-sekunder)] sm:flex-row sm:items-center lg:px-[80px]">
           <p>Tada! Tanggap Sumedang · Proyek RPL Tim 4</p>
           <p>Tentang · Bantuan · Kebijakan privasi</p>
         </div>

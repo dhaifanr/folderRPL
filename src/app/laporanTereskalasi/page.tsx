@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import HeaderPimpinan from "@/components/pimpinan/HeaderPimpinan";
+import AtmosphericGlow from "@/components/AtmosphericGlow";
 import { getMasterData, supabase } from "@/lib/supabase";
 import { hitungSla, kodeLaporan, type StatusLaporan } from "@/lib/laporan";
 import {
@@ -79,12 +80,15 @@ export default async function LaporanTereskalasiPage() {
   }));
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg-brand-lembut)]">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#f8fafc]">
+      <AtmosphericGlow />
       <HeaderPimpinan menuAktif="tereskalasi" nama={sesi.nama} />
-      <LaporanTereskalasiClient
-        baris={baris}
-        namaUnit={unit?.nama_unit || "Kabupaten Sumedang"}
-      />
+      <div className="relative z-10 flex flex-1 flex-col">
+        <LaporanTereskalasiClient
+          baris={baris}
+          namaUnit={unit?.nama_unit || "Kabupaten Sumedang"}
+        />
+      </div>
     </div>
   );
 }

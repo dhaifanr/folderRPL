@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import HeaderWarga from "@/components/HeaderWarga";
 import Tombol from "@/components/Tombol";
 import ModalPopUp from "@/components/ModalPopUp";
+import AtmosphericGlow from "@/components/AtmosphericGlow";
 
 type ProfilProps = {
   idPengguna?: number;
@@ -31,6 +32,20 @@ export default function ProfilClient({
   const [memproses, setMemproses] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [popUpTersimpan, setPopUpTersimpan] = useState(false);
+  const [modeRamah, setModeRamah] = useState(false);
+
+  useEffect(() => {
+    const aktif = localStorage.getItem("tada_mode_ramah") === "1";
+    setModeRamah(aktif);
+    document.documentElement.classList.toggle("mode-ramah", aktif);
+  }, []);
+
+  function toggleModeRamah() {
+    const next = !modeRamah;
+    setModeRamah(next);
+    localStorage.setItem("tada_mode_ramah", next ? "1" : "0");
+    document.documentElement.classList.toggle("mode-ramah", next);
+  }
 
   async function handleSimpanProfil(e: React.FormEvent) {
     e.preventDefault();
@@ -69,7 +84,8 @@ export default function ProfilClient({
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg-brand-lembut)]">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#f8fafc]">
+      <AtmosphericGlow />
       {/* Header Warga */}
       <HeaderWarga menuAktif="profil" nama={nama} peran={initialPeran} />
 
@@ -81,7 +97,7 @@ export default function ProfilClient({
         onKonfirmasiUtama={() => setPopUpTersimpan(false)}
       />
 
-      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-[24px] px-6 pb-[48px] pt-[32px] lg:px-[80px]">
+      <main className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-[24px] px-6 pb-[48px] pt-[32px] lg:px-[80px]">
         {/* Breadcrumb Navigasi */}
         <nav
           aria-label="Navigasi rekam jejak"
@@ -204,12 +220,40 @@ export default function ProfilClient({
             </div>
           </form>
 
-          {/* Kartu Ringkasan Akun */}
-          <aside className="flex w-full shrink-0 flex-col gap-[16px] rounded-[12px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] p-[24px] shadow-sm lg:w-[360px]">
-            <div className="flex items-center gap-4">
-              <div className="flex size-14 items-center justify-center rounded-full bg-[var(--brand-500)] text-white">
+          {/* Kartu Ringkasan Akun & Mode Ramah (Figma 519:6367) */}
+          <aside className="flex w-full shrink-0 flex-col gap-[20px] rounded-[20px] border border-white/80 bg-white/95 p-[24px] shadow-[0_8px_28px_rgba(15,23,42,0.06)] backdrop-blur-md lg:w-[380px]">
+            <div className="flex flex-col gap-3 rounded-[16px] border-2 border-[#0c4a6e] bg-[#eff6ff] p-5">
+              <h2 className="text-[20px] font-bold leading-[28px] text-[#0f172a]">
+                Mode Ramah
+              </h2>
+              <p className="text-[14px] leading-[20px] text-[#1e293b]">
+                Aktif otomatis untuk lansia, anak-anak, ibu hamil, dan penyandang disabilitas. Dapat dimatikan kapan saja.
+              </p>
+              <ul className="flex flex-col gap-1.5 text-[14px] font-semibold text-[#0f172a]">
+                <li>✓ Teks besar (minimal 20 px)</li>
+                <li>✓ Kontras tinggi 7:1</li>
+                <li>✓ Satu pertanyaan per langkah</li>
+                <li>✓ Tombol besar (minimal 48 px)</li>
+                <li>✓ Mendukung pembaca layar</li>
+              </ul>
+              <button
+                type="button"
+                onClick={toggleModeRamah}
+                aria-pressed={modeRamah}
+                className={`mt-1 flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[10px] px-4 text-[16px] font-bold transition-colors ${
+                  modeRamah
+                    ? "bg-[#0c4a6e] text-white hover:bg-[#075985]"
+                    : "border-2 border-[#0c4a6e] bg-white text-[#0c4a6e] hover:bg-blue-100"
+                }`}
+              >
+                {modeRamah ? "Mode Ramah: Aktif" : "Aktifkan Mode Ramah"}
+              </button>
+            </div>
+
+            <div className="flex items-center gap-4 border-t border-[var(--garis-default)] pt-4">
+              <div className="flex size-12 items-center justify-center rounded-full bg-[var(--brand-500)] text-white">
                 <svg
-                  className="size-7"
+                  className="size-6"
                   fill="currentColor"
                   viewBox="0 0 24 24"
                   aria-hidden="true"
@@ -218,7 +262,7 @@ export default function ProfilClient({
                 </svg>
               </div>
               <div className="flex flex-col">
-                <span className="text-[18px] font-bold text-[var(--teks-utama)]">
+                <span className="text-[16px] font-bold text-[var(--teks-utama)]">
                   {nama || "Warga"}
                 </span>
                 <span className="text-[14px] text-[var(--teks-sekunder)]">
@@ -227,8 +271,8 @@ export default function ProfilClient({
               </div>
             </div>
 
-            <p className="text-[14px] leading-[20px] text-[var(--teks-sekunder)]">
-              Data profil Anda digunakan untuk memudahkan koordinasi tindak lanjut laporan pengaduan masyarakat di Kabupaten Sumedang.
+            <p className="text-[13px] leading-[18px] text-[var(--teks-sekunder)]">
+              Peran dan unit hanya bisa diubah Administrator. Data profil digunakan untuk koordinasi tindak lanjut laporan.
             </p>
           </aside>
         </div>

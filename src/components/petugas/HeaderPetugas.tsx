@@ -34,7 +34,7 @@ export default function HeaderPetugas({ menuAktif, nama }: HeaderPetugasProps) {
   }
 
   return (
-    <header className="flex h-16 w-full shrink-0 items-center justify-between border-b border-garis-default bg-bg-brand-lembut px-4 sm:px-8">
+    <header className="relative z-20 flex h-16 w-full shrink-0 items-center justify-between border-b border-garis-default bg-white/70 px-4 backdrop-blur-md sm:px-8">
       <div className="flex h-full items-center gap-10">
         <Link href="/antreanVerifikasi" className="flex items-baseline gap-2 whitespace-nowrap">
           <span className="text-xl leading-7 font-bold text-teks-brand">Tada!</span>

@@ -5,6 +5,7 @@ import HeaderWarga from "@/components/HeaderWarga";
 import { formatTanggal } from "@/lib/laporan";
 import { supabase } from "@/lib/supabase";
 import NotifikasiClient, { type NotifikasiItem } from "./NotifikasiClient";
+import AtmosphericGlow from "@/components/AtmosphericGlow";
 
 export const metadata: Metadata = {
   title: "Notifikasi · Tada! Tanggap Sumedang",
@@ -68,13 +69,16 @@ export default async function NotifikasiPage() {
   }));
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg-brand-lembut)]">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#f8fafc]">
+      <AtmosphericGlow />
       <HeaderWarga
         menuAktif="notifikasi"
         nama={namaPengguna}
         peran={peranPengguna}
       />
-      <NotifikasiClient initialItems={items} />
+      <div className="relative z-10 flex flex-1 flex-col">
+        <NotifikasiClient initialItems={items} />
+      </div>
     </div>
   );
 }

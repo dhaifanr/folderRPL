@@ -7,6 +7,7 @@ import HeaderWarga from "@/components/HeaderWarga";
 import Tombol from "@/components/Tombol";
 import PetaPicker from "@/components/PetaPicker";
 import ModalPopUp from "@/components/ModalPopUp";
+import AtmosphericGlow from "@/components/AtmosphericGlow";
 
 export type KategoriTree = Record<
   string,
@@ -211,7 +212,8 @@ export default function BuatLaporanClient({
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg-brand-lembut)]">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#f8fafc]">
+      <AtmosphericGlow />
       {/* Header Khusus Warga (WF-05 / WF-03) */}
       <HeaderWarga
         menuAktif="buatLaporan"
@@ -236,7 +238,7 @@ export default function BuatLaporanClient({
       />
 
       {/* Konten Halaman Buat Laporan (node 71:4267) */}
-      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-[24px] px-6 pb-[48px] pt-[32px] lg:px-[80px]">
+      <main className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-[24px] px-6 pb-[48px] pt-[32px] lg:px-[80px]">
         {/* Breadcrumb Navigasi (node 71:4268) */}
         <nav
           aria-label="Navigasi rekam jejak"

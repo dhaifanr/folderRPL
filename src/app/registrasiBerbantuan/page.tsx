@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import HeaderPetugas from "@/components/petugas/HeaderPetugas";
+import AtmosphericGlow from "@/components/AtmosphericGlow";
 import { bacaSesiPetugas } from "@/lib/petugas";
 import FormRegistrasiBerbantuan from "./FormRegistrasiBerbantuan";
 
@@ -13,10 +14,11 @@ export default async function RegistrasiBerbantuanPage() {
   if (!sesi) redirect("/login");
 
   return (
-    <div className="flex flex-1 flex-col bg-bg-brand-lembut">
+    <div className="relative flex min-h-screen flex-1 flex-col overflow-hidden bg-[#f8fafc]">
+      <AtmosphericGlow />
       <HeaderPetugas menuAktif="registrasi" nama={sesi.nama} />
-      <main className="flex w-full flex-col items-center px-4 pt-8 pb-12 sm:px-20">
-        <div className="flex w-full max-w-[640px] flex-col gap-5 rounded-sudut-lg border border-garis-default bg-bg-permukaan p-6 shadow-kartu sm:p-10">
+      <main className="relative z-10 flex w-full flex-col items-center px-4 pt-8 pb-12 sm:px-20">
+        <div className="flex w-full max-w-[540px] flex-col gap-5 rounded-[20px] border border-white/80 bg-white/95 p-8 shadow-[0_12px_40px_rgba(15,23,42,0.08)] backdrop-blur-md sm:p-10">
           <h1 className="text-2xl leading-8 font-bold text-teks-utama">Registrasi berbantuan</h1>
           <p className="text-base leading-6 text-teks-sekunder">
             Buat akun warga atas persetujuan warga yang bersangkutan. Akun tetap berperan Warga dan

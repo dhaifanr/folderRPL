@@ -10,6 +10,7 @@ const OPSI_RENTAN = [
   { value: "lansia", label: "Lansia (60+)" },
   { value: "ibu_hamil", label: "Ibu hamil" },
   { value: "anak", label: "Anak-anak" },
+  { value: "disabilitas", label: "Penyandang disabilitas" },
 ];
 
 export default function FormDaftar() {
@@ -105,9 +106,9 @@ export default function FormDaftar() {
         placeholder="Tidak termasuk"
         opsi={OPSI_RENTAN}
       />
-      <p className="text-base leading-6 text-teks-sekunder">
-        Pilih jika kamu lansia (60+), ibu hamil, atau anak-anak. Data ini hanya
-        ditampilkan sebagai angka agregat.
+      <p className="text-sm leading-5 text-teks-sekunder">
+        Pilih jika kamu lansia (60+), ibu hamil, anak-anak, atau penyandang
+        disabilitas. Data ini hanya ditampilkan sebagai angka agregat.
       </p>
 
       <Tombol type="submit" className="w-full" disabled={memproses}>

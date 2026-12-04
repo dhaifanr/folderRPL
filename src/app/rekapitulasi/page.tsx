@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import HeaderPimpinan from "@/components/pimpinan/HeaderPimpinan";
+import AtmosphericGlow from "@/components/AtmosphericGlow";
 import { getMasterData, supabase } from "@/lib/supabase";
 import {
   ambilUnitPimpinan,
@@ -119,13 +120,16 @@ export default async function RekapitulasiPage() {
   });
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg-brand-lembut)]">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#f8fafc]">
+      <AtmosphericGlow />
       <HeaderPimpinan menuAktif="rekapitulasi" nama={sesi.nama} />
-      <RekapitulasiClient
-        items={items}
-        namaUnit={unit?.nama_unit || "Kabupaten Sumedang"}
-        kecamatanList={wilList.map((w) => w.nama_wilayah)}
-      />
+      <div className="relative z-10 flex flex-1 flex-col">
+        <RekapitulasiClient
+          items={items}
+          namaUnit={unit?.nama_unit || "Kabupaten Sumedang"}
+          kecamatanList={wilList.map((w) => w.nama_wilayah)}
+        />
+      </div>
     </div>
   );
 }

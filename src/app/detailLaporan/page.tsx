@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import Header from "@/components/Header";
+import AtmosphericGlow from "@/components/AtmosphericGlow";
 import Tombol from "@/components/Tombol";
 import PetaSebaran, { TitikLaporan } from "@/components/PetaSebaran";
 import { supabase, getMasterData } from "@/lib/supabase";
@@ -49,7 +50,7 @@ export default async function DetailLaporanPage({ searchParams }: DetailLaporanP
   let query = supabase
     .from("laporan")
     .select(
-      "id_laporan, id_pelapor, id_kategori, id_wilayah, judul, deskripsi, alamat_deskriptif, latitude, longitude, status, tanggal_lapor, tenggat_sla, is_anonim"
+      "id_laporan, id_pelapor, id_kategori, id_wilayah, judul, deskripsi, alamat_deskriptif, latitude, longitude, status, tanggal_lapor, tenggat_sla, is_anonim, selesai_otomatis"
     );
   if (!isNaN(numericId) && numericId > 0) {
     query = query.eq("id_laporan", numericId);
@@ -241,6 +242,7 @@ export default async function DetailLaporanPage({ searchParams }: DetailLaporanP
         initialStatus={statusLabel}
         initialRating={penilaianData?.rating || null}
         initialUlasan={penilaianData?.ulasan || null}
+        selesaiOtomatis={Boolean(laporanData.selesai_otomatis)}
         initialRiwayatList={riwayat}
       />
     );
@@ -251,12 +253,13 @@ export default async function DetailLaporanPage({ searchParams }: DetailLaporanP
   const isSlaMendekati = slaKondisi === "Mendekati";
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg-brand-lembut)]">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#f8fafc]">
+      <AtmosphericGlow />
       {/* Header Utama Tada! */}
       <Header menuAktif="peta" />
 
       {/* Konten Detail Laporan Publik */}
-      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-[24px] px-6 pb-[48px] pt-[32px] lg:px-[80px]">
+      <main className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-[24px] px-6 pb-[48px] pt-[32px] lg:px-[80px]">
         {/* Breadcrumb navigasi */}
         <nav
           aria-label="Navigasi rekam jejak"

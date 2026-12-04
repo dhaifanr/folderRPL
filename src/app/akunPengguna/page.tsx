@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import HeaderAdmin from "@/components/admin/HeaderAdmin";
+import AtmosphericGlow from "@/components/AtmosphericGlow";
 import { bacaSesiAdmin } from "@/lib/admin";
 import { supabase } from "@/lib/supabase";
 import AkunPenggunaClient, {
@@ -50,9 +51,12 @@ export default async function AkunPenggunaPage() {
   }));
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg-brand-lembut)]">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#f8fafc]">
+      <AtmosphericGlow />
       <HeaderAdmin menuAktif="akunUnit" nama={sesi.nama} />
-      <AkunPenggunaClient initialAkun={akunList} unitList={unitList} />
+      <div className="relative z-10 flex flex-1 flex-col">
+        <AkunPenggunaClient initialAkun={akunList} unitList={unitList} />
+      </div>
     </div>
   );
 }

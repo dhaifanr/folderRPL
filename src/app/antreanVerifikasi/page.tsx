@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import HeaderPetugas from "@/components/petugas/HeaderPetugas";
+import AtmosphericGlow from "@/components/AtmosphericGlow";
 import { getMasterData, supabase } from "@/lib/supabase";
 import { hitungSla, kodeLaporan, type StatusLaporan } from "@/lib/laporan";
 import { ambilWilayahKoordinator, bacaSesiPetugas } from "@/lib/petugas";
@@ -58,13 +59,16 @@ export default async function AntreanVerifikasiPage() {
   }
 
   return (
-    <div className="flex flex-1 flex-col bg-bg-brand-lembut">
+    <div className="relative flex min-h-screen flex-1 flex-col overflow-hidden bg-[#f8fafc]">
+      <AtmosphericGlow />
       <HeaderPetugas menuAktif="antrean" nama={sesi.nama} />
-      <AntreanVerifikasiClient
-        baris={baris}
-        wilayah={wilayahList.map((w) => w.nama_wilayah)}
-        bukanKoordinator={wilayahList.length === 0}
-      />
+      <div className="relative z-10 flex flex-1 flex-col">
+        <AntreanVerifikasiClient
+          baris={baris}
+          wilayah={wilayahList.map((w) => w.nama_wilayah)}
+          bukanKoordinator={wilayahList.length === 0}
+        />
+      </div>
     </div>
   );
 }

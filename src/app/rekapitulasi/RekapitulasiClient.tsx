@@ -275,7 +275,7 @@ export default function RekapitulasiClient({
 
       {/* 2 Grafik Batang */}
       <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-2">
-        <section className="flex flex-col gap-3 rounded-[12px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] p-6 shadow-[var(--shadow-kartu)]">
+        <section className="flex flex-col gap-3 rounded-[20px] border border-white/80 bg-white/90 p-6 shadow-[0_8px_28px_rgba(15,23,42,0.06)] backdrop-blur-md">
           <h2 className="text-[18px] leading-[26px] font-semibold text-[var(--teks-utama)]">
             Laporan per kategori
           </h2>
@@ -300,7 +300,7 @@ export default function RekapitulasiClient({
           </div>
         </section>
 
-        <section className="flex flex-col gap-3 rounded-[12px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] p-6 shadow-[var(--shadow-kartu)]">
+        <section className="flex flex-col gap-3 rounded-[20px] border border-white/80 bg-white/90 p-6 shadow-[0_8px_28px_rgba(15,23,42,0.06)] backdrop-blur-md">
           <h2 className="text-[18px] leading-[26px] font-semibold text-[var(--teks-utama)]">
             Keterlambatan per minggu
           </h2>
@@ -386,7 +386,7 @@ export default function RekapitulasiClient({
 
 function KartuMetrik({ label, nilai }: { label: string; nilai: string }) {
   return (
-    <div className="flex flex-col gap-1 rounded-[16px] border border-[var(--garis-default)] bg-white/85 p-6 shadow-[var(--shadow-kartu)]">
+    <div className="flex flex-col gap-1 rounded-[48px] border border-white/80 bg-white/85 px-7 py-5 shadow-[0_8px_28px_rgba(15,23,42,0.06)] backdrop-blur-md">
       <p className="text-[14px] leading-[20px] text-[var(--teks-sekunder)]">{label}</p>
       <p className="text-[24px] leading-[32px] font-bold text-[var(--teks-utama)]">
         {nilai}

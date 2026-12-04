@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import PetaSebaran, { TitikLaporan } from "@/components/PetaSebaran";
 import HeaderWarga from "@/components/HeaderWarga";
+import AtmosphericGlow from "@/components/AtmosphericGlow";
 
 export type StatistikItem = {
   label: string;
@@ -108,7 +109,8 @@ export default function PetaLaporanClient({
   const activeTitik = selectedTitik || filteredTitik[0] || null;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg-brand-lembut)]">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#f8fafc]">
+      <AtmosphericGlow />
       {/* Header Tada! — Mendeteksi otomatis status login user */}
       <HeaderWarga
         menuAktif="peta"
@@ -118,7 +120,7 @@ export default function PetaLaporanClient({
       />
 
       {/* Main Content */}
-      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-[24px] px-6 pb-[48px] pt-[32px] lg:px-[80px]">
+      <main className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-[24px] px-6 pb-[48px] pt-[32px] lg:px-[80px]">
         {/* Page Heading */}
         <section className="flex w-full flex-col items-start gap-[8px]">
           <h1 className="text-[32px] font-extrabold leading-[40px] text-[var(--teks-utama)]">
@@ -311,7 +313,7 @@ export default function PetaLaporanClient({
           {statistics.map((stat) => (
             <div
               key={stat.label}
-              className="flex flex-col items-start gap-[4px] rounded-[16px] border border-[var(--garis-default)] bg-white/85 p-[24px] shadow-sm backdrop-blur-sm"
+              className="flex flex-col items-start gap-[4px] rounded-[48px] border border-white/80 bg-white/85 px-[28px] py-[20px] shadow-[0_8px_28px_rgba(15,23,42,0.06)] backdrop-blur-md"
             >
               <p className="text-[14px] font-normal leading-[20px] text-[var(--teks-sekunder)]">
                 {stat.label}
@@ -326,7 +328,7 @@ export default function PetaLaporanClient({
         {/* Category Bar Chart & District Table */}
         <section className="grid w-full grid-cols-1 items-start gap-[24px] lg:grid-cols-2">
           {/* Laporan per kategori */}
-          <div className="flex w-full flex-col items-start gap-[12px] rounded-[12px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] p-[24px] shadow-sm">
+          <div className="flex w-full flex-col items-start gap-[12px] rounded-[20px] border border-white/80 bg-white/90 p-[24px] shadow-[0_8px_28px_rgba(15,23,42,0.06)] backdrop-blur-md">
             <h2 className="text-[18px] font-semibold leading-[26px] text-[var(--teks-utama)]">
               Laporan per kategori
             </h2>
@@ -357,7 +359,7 @@ export default function PetaLaporanClient({
           </div>
 
           {/* Laporan per kecamatan */}
-          <div className="flex w-full flex-col items-start gap-[12px] rounded-[12px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] p-[24px] shadow-sm">
+          <div className="flex w-full flex-col items-start gap-[12px] rounded-[20px] border border-white/80 bg-white/90 p-[24px] shadow-[0_8px_28px_rgba(15,23,42,0.06)] backdrop-blur-md">
             <h2 className="text-[18px] font-semibold leading-[26px] text-[var(--teks-utama)]">
               Laporan per kecamatan
             </h2>
@@ -401,7 +403,7 @@ export default function PetaLaporanClient({
         </section>
 
         {/* Vulnerable Group Summary */}
-        <section className="flex w-full flex-wrap items-center gap-[16px] rounded-[12px] border border-[var(--garis-default)] bg-[var(--bg-permukaan)] p-[20px] shadow-sm">
+        <section className="flex w-full flex-wrap items-center gap-[16px] rounded-[32px] border border-white/80 bg-white/85 px-[28px] py-[18px] shadow-[0_8px_28px_rgba(15,23,42,0.06)] backdrop-blur-md">
           <h2 className="text-[16px] font-semibold leading-[24px] text-[var(--teks-utama)]">
             Pelapor dari kelompok rentan
           </h2>

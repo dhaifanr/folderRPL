@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import HeaderAdmin from "@/components/admin/HeaderAdmin";
+import AtmosphericGlow from "@/components/AtmosphericGlow";
 import { bacaSesiAdmin } from "@/lib/admin";
 import { kodeLaporan, type StatusLaporan } from "@/lib/laporan";
 import { supabase } from "@/lib/supabase";
@@ -49,9 +50,12 @@ export default async function ModerasiPage() {
   }));
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg-brand-lembut)]">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#f8fafc]">
+      <AtmosphericGlow />
       <HeaderAdmin menuAktif="moderasi" nama={sesi.nama} />
-      <ModerasiClient initialItems={items} />
+      <div className="relative z-10 flex flex-1 flex-col">
+        <ModerasiClient initialItems={items} />
+      </div>
     </div>
   );
 }

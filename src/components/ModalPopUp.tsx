@@ -128,7 +128,7 @@ export default function ModalPopUp({
         }
       }}
     >
-      <div className="relative flex w-full max-w-[537px] flex-col items-center rounded-[12px] border border-[var(--garis-default)] bg-white px-6 pb-[32px] pt-[36px] text-center shadow-[0_12px_32px_-4px_rgba(15,23,42,0.12)] sm:px-[32px]">
+      <div className="relative flex w-full max-w-[546px] flex-col items-center rounded-[24px] border border-white/80 bg-gradient-to-b from-blue-50/80 via-white to-white px-6 pb-[36px] pt-[40px] text-center shadow-[0_20px_50px_rgba(15,23,42,0.14)] sm:px-[36px]">
         {/* Tombol Tutup (✕) di Pojok Kanan Atas */}
         <button
           type="button"

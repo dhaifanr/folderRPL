@@ -83,7 +83,7 @@ export default function HeaderWarga({
             ? "relative z-20 w-full shrink-0 border-b-2 border-slate-900 bg-white text-slate-900"
             : transparan
             ? "relative z-20 w-full shrink-0 border-b border-white/20 bg-white/10 backdrop-blur-[4px]"
-            : "w-full shrink-0 border-b border-[var(--garis-default)] bg-[var(--bg-permukaan)]"
+            : "relative z-20 w-full shrink-0 border-b border-[var(--garis-default)] bg-white/70 backdrop-blur-md"
         }
       >
         <div
@@ -150,7 +150,7 @@ export default function HeaderWarga({
                 modeRamah
                   ? "border-slate-900 bg-slate-900 text-white"
                   : transparan
-                  ? "border-white/40 bg-white/10 text-white hover:bg-white/20"
+                  ? "border-slate-300 bg-white/90 text-slate-900 shadow-xs hover:bg-white"
                   : "border-[var(--garis-tegas)] bg-[var(--bg-lembut)] text-[var(--teks-utama)] hover:bg-[var(--bg-permukaan)]"
               }`}
             >
@@ -165,7 +165,7 @@ export default function HeaderWarga({
                 title="Notifikasi"
                 className={`flex size-10 items-center justify-center rounded-lg transition-colors ${
                   transparan && !modeRamah
-                    ? "text-white hover:bg-white/15"
+                    ? "bg-white/80 text-slate-800 hover:bg-white"
                     : menuAktif === "notifikasi"
                     ? "bg-[var(--bg-brand-lembut)] text-[var(--brand-500)]"
                     : "text-[var(--teks-sekunder)] hover:bg-[var(--bg-lembut)] hover:text-[var(--teks-utama)]"
@@ -193,7 +193,7 @@ export default function HeaderWarga({
                 title="Pengaturan Profil"
                 className={`flex items-center gap-3 rounded-lg px-2 py-1 transition-colors ${
                   transparan && !modeRamah
-                    ? "hover:bg-white/15"
+                    ? "bg-white/80 hover:bg-white"
                     : menuAktif === "profil"
                     ? "bg-[var(--bg-brand-lembut)]"
                     : "hover:bg-[var(--bg-lembut)]"
@@ -212,14 +212,14 @@ export default function HeaderWarga({
                 <div className="hidden flex-col text-left sm:flex">
                   <span
                     className={`max-w-[140px] truncate text-sm font-semibold leading-5 ${
-                      transparan && !modeRamah ? "text-white" : "text-[var(--teks-utama)]"
+                      transparan && !modeRamah ? "text-slate-900" : "text-[var(--teks-utama)]"
                     }`}
                   >
                     {nama}
                   </span>
                   <span
                     className={`text-xs leading-4 ${
-                      transparan && !modeRamah ? "text-white/80" : "text-[var(--teks-sekunder)]"
+                      transparan && !modeRamah ? "text-slate-600" : "text-[var(--teks-sekunder)]"
                     }`}
                   >
                     {peran}
@@ -236,7 +236,7 @@ export default function HeaderWarga({
                 title="Keluar"
                 className={`flex size-10 cursor-pointer items-center justify-center rounded-lg transition-colors disabled:opacity-50 ${
                   transparan && !modeRamah
-                    ? "text-white hover:bg-red-500/25 hover:text-red-200"
+                    ? "bg-white/80 text-slate-800 hover:bg-red-50 hover:text-red-700"
                     : "text-[var(--teks-sekunder)] hover:bg-red-50 hover:text-[var(--teks-bahaya)]"
                 }`}
               >
