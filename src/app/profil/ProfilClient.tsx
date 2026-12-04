@@ -186,6 +186,7 @@ export default function ProfilClient({
                   <option value="lansia">Lansia (Lanjut Usia)</option>
                   <option value="ibu_hamil">Ibu Hamil</option>
                   <option value="anak">Anak-anak</option>
+                  <option value="disabilitas">Penyandang Disabilitas</option>
                 </select>
                 <span className="text-[13px] text-[var(--teks-sekunder)]">
                   Laporan dari kelompok rentan dicatat khusus dalam statistik pelayanan inklusif Kabupaten Sumedang.

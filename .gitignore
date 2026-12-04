@@ -61,3 +61,5 @@ AGENTS.md
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+supabase-migration-fr017.sql

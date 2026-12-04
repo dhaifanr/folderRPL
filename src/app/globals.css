@@ -158,3 +158,43 @@ body::-webkit-scrollbar-corner,
 *::-webkit-scrollbar-corner {
   background: transparent;
 }
+
+/* Mode Ramah (FR-002 / TC-010): >= 20px, kontras tinggi >= 7:1, 1 kolom, target klik >= 48px */
+html.mode-ramah {
+  --bg-halaman: #ffffff;
+  --bg-permukaan: #ffffff;
+  --bg-lembut: #f1f5f9;
+  --teks-utama: #0f172a;
+  --teks-sekunder: #1e293b;
+  --teks-samar: #334155;
+  --garis-tegas: #0f172a;
+  font-size: 20px;
+}
+
+html.mode-ramah body {
+  font-size: 20px !important;
+  line-height: 1.6 !important;
+  color: #0f172a !important;
+  background-color: #ffffff !important;
+}
+
+html.mode-ramah .grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+html.mode-ramah button,
+html.mode-ramah a,
+html.mode-ramah input,
+html.mode-ramah select,
+html.mode-ramah textarea {
+  min-height: 48px !important;
+  font-size: 20px !important;
+}
+
+html.mode-ramah header a,
+html.mode-ramah header button {
+  min-height: 48px !important;
+  font-size: 18px !important;
+  white-space: nowrap !important;
+}
+

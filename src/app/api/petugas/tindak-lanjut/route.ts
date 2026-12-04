@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
 
   const { data: laporan } = await supabase
     .from("laporan")
-    .select("id_laporan, judul, status, id_pelapor, id_petugas")
+    .select("id_laporan, judul, status, id_pelapor, id_petugas, id_kategori")
     .eq("id_laporan", idLaporan)
     .is("deleted_at", null)
     .maybeSingle();
@@ -46,6 +46,12 @@ export async function POST(request: NextRequest) {
   if (laporan.id_petugas && laporan.id_petugas !== idPetugas) {
     return gagal("Anda tidak ditugaskan pada laporan ini.", 403);
   }
+  if (laporan.status !== "diproses") {
+    return gagal(
+      "Tindak lanjut hanya dapat dilakukan pada laporan berstatus Diproses.",
+      409
+    );
+  }
 
   if (aksi === "progres") {
     const catatanProgres =
@@ -53,6 +59,7 @@ export async function POST(request: NextRequest) {
     if (!catatanProgres) {
       return gagal("Isi catatan progres terlebih dahulu.", 400);
     }
+    const isPublik = body.is_publik !== false;
 
     const { error } = await supabase.from("riwayat_status").insert({
       id_laporan: idLaporan,
@@ -60,7 +67,7 @@ export async function POST(request: NextRequest) {
       status_baru: laporan.status,
       id_pelaku: idPetugas,
       catatan: `Progres: ${catatanProgres}`,
-      is_publik: true,
+      is_publik: isPublik,
     });
 
     if (error) return gagal("Gagal menyimpan progres.", 500);
@@ -82,10 +89,40 @@ export async function POST(request: NextRequest) {
   const sekarangIso = new Date().toISOString();
   const kode = kodeLaporan(idLaporan);
 
-  const { error: errUpdate } = await supabase
+  // Hitung tenggat_konfirmasi (FR-017): default 7 hari atau sesuai kategori_laporan.batas_konfirmasi_hari
+  let batasHari = 7;
+  if (laporan.id_kategori) {
+    const { data: katRow } = await supabase
+      .from("kategori_laporan")
+      .select("batas_konfirmasi_hari")
+      .eq("id_kategori", laporan.id_kategori)
+      .maybeSingle();
+    if (katRow && Number(katRow.batas_konfirmasi_hari) >= 1) {
+      batasHari = Number(katRow.batas_konfirmasi_hari);
+    }
+  }
+  const tenggatKonfirmasiIso = new Date(
+    Date.now() + batasHari * 24 * 60 * 60 * 1000
+  ).toISOString();
+
+  let { error: errUpdate } = await supabase
     .from("laporan")
-    .update({ status: "ditangani" })
+    .update({ status: "ditangani", tenggat_konfirmasi: tenggatKonfirmasiIso, selesai_otomatis: false })
     .eq("id_laporan", idLaporan);
+
+  // Fallback jika kolom FR-017 belum dimigrasi di Supabase
+  if (
+    errUpdate &&
+    (errUpdate.message?.includes("tenggat_konfirmasi") ||
+      errUpdate.message?.includes("selesai_otomatis") ||
+      errUpdate.message?.includes("schema cache"))
+  ) {
+    const fallback = await supabase
+      .from("laporan")
+      .update({ status: "ditangani" })
+      .eq("id_laporan", idLaporan);
+    errUpdate = fallback.error;
+  }
 
   if (errUpdate) {
     return gagal("Gagal memperbarui status laporan.", 500);

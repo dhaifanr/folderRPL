@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
   const [{ data: laporan }, { data: petugas }, { data: periodeList }] = await Promise.all([
     supabase
       .from("laporan")
-      .select("id_laporan, judul, status, id_petugas")
+      .select("id_laporan, judul, status, id_petugas, id_verifikator")
       .eq("id_laporan", idLaporan)
       .is("deleted_at", null)
       .maybeSingle(),
@@ -81,10 +81,14 @@ export async function POST(request: NextRequest) {
   const urutanBaru = (periodeList?.[0]?.urutan_periode || 1) + 1;
   const kode = kodeLaporan(idLaporan);
 
+  // TC-028: Jika laporan terlambat sebelum diverifikasi, kembalikan ke menunggu_verifikasi
+  const statusTujuan =
+    laporan.id_verifikator === null ? "menunggu_verifikasi" : "diproses";
+
   const { error: errUpdate } = await supabase
     .from("laporan")
     .update({
-      status: "diproses",
+      status: statusTujuan,
       id_petugas: idPetugas,
       id_pimpinan: idPimpinan,
       tenggat_sla: tenggatBaruIso,

@@ -23,6 +23,7 @@ const OPSI_RENTAN = [
   { value: "lansia", label: "Lansia (60+)" },
   { value: "ibu_hamil", label: "Ibu hamil" },
   { value: "anak", label: "Anak-anak" },
+  { value: "disabilitas", label: "Penyandang disabilitas" },
 ];
 
 export default function FormRegistrasiBerbantuan() {

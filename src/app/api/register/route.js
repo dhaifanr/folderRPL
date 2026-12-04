@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
 import { invalidasiLaporan } from "@/lib/dataPublik";
 
-const KATEGORI_RENTAN_VALID = new Set(["lansia", "anak", "ibu_hamil"]);
+const KATEGORI_RENTAN_VALID = new Set(["lansia", "anak", "ibu_hamil", "disabilitas"]);
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TELEPON_REGEX = /^[0-9]{10,20}$/;
 

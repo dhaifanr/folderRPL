@@ -34,6 +34,7 @@ const ambilDataPublik = unstable_cache(
           "id_laporan, id_pelapor, id_kategori, id_wilayah, judul, status, tenggat_sla, latitude, longitude, alamat_deskriptif"
         )
         .is("deleted_at", null)
+        .neq("status", "ditolak")
         .order("id_laporan", { ascending: false }),
       supabase.from("penilaian_kepuasan").select("rating"),
       supabase

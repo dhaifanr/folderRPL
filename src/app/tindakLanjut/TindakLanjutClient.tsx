@@ -64,6 +64,7 @@ export default function TindakLanjutClient({
 
   // State Progres
   const [catatanProgres, setCatatanProgres] = useState("");
+  const [isPublikProgres, setIsPublikProgres] = useState(true);
   const [simpanProgresMemproses, setSimpanProgresMemproses] = useState(false);
   const [progresInfo, setProgresInfo] = useState<string | null>(null);
 
@@ -139,6 +140,7 @@ export default function TindakLanjutClient({
           id_laporan: idLaporan,
           aksi: "progres",
           catatan_progres: catatanProgres.trim(),
+          is_publik: isPublikProgres,
         }),
       });
       const json = await res.json().catch(() => ({}));
@@ -451,6 +453,17 @@ export default function TindakLanjutClient({
               />
             </div>
 
+            <label className="flex cursor-pointer items-center gap-2.5 text-[14px] text-[var(--teks-sekunder)] select-none">
+              <input
+                type="checkbox"
+                checked={isPublikProgres}
+                onChange={(e) => setIsPublikProgres(e.target.checked)}
+                disabled={sudahSelesai || simpanProgresMemproses}
+                className="h-4 w-4 rounded border-[var(--garis-tegas)] text-[var(--brand-500)]"
+              />
+              <span>Tampilkan catatan ini ke pelapor dan publik</span>
+            </label>
+
             <button
               type="button"
               onClick={handleSimpanProgres}
@@ -535,6 +548,17 @@ export default function TindakLanjutClient({
                 className="h-[120px] w-full resize-none rounded-[10px] border border-[var(--garis-tegas)] bg-[var(--bg-permukaan)] px-4 py-3 text-[16px] leading-[24px] text-[var(--teks-utama)] placeholder:text-[var(--teks-samar)] focus:border-[var(--brand-500)] focus:outline-none disabled:opacity-60"
               />
             </div>
+
+            <label className="flex cursor-pointer items-center gap-2.5 text-[14px] text-[var(--teks-sekunder)] select-none">
+              <input
+                type="checkbox"
+                checked={isPublikProgres}
+                onChange={(e) => setIsPublikProgres(e.target.checked)}
+                disabled={sudahSelesai || simpanProgresMemproses}
+                className="h-4 w-4 rounded border-[var(--garis-tegas)] text-[var(--brand-500)]"
+              />
+              <span>Tampilkan catatan ini ke pelapor dan publik</span>
+            </label>
 
             <button
               type="submit"

@@ -94,12 +94,30 @@ export default function BuatLaporanClient({
     }
   }
 
-  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    if (!["image/jpeg", "image/png"].includes(file.type)) {
+      setErrorMsg("Format foto wajib JPG atau PNG.");
+      return;
+    }
+
     if (file.size > 5 * 1024 * 1024) {
       setErrorMsg("Ukuran foto maksimal 5 MB.");
+      return;
+    }
+
+    // Validasi magic-byte untuk memastikan isi berkas benar-benar JPG atau PNG
+    const headerBuf = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+    const isJpeg = headerBuf[0] === 0xff && headerBuf[1] === 0xd8 && headerBuf[2] === 0xff;
+    const isPng =
+      headerBuf[0] === 0x89 &&
+      headerBuf[1] === 0x50 &&
+      headerBuf[2] === 0x4e &&
+      headerBuf[3] === 0x47;
+    if (!isJpeg && !isPng) {
+      setErrorMsg("Isi berkas bukan gambar JPG/PNG yang valid.");
       return;
     }
 

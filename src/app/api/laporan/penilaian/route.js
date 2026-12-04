@@ -4,6 +4,24 @@ import { invalidasiLaporan } from "@/lib/dataPublik";
 
 export async function POST(request) {
   try {
+    const sessionCookie = request.cookies.get("tada_session");
+    let idPengguna = null;
+    if (sessionCookie?.value) {
+      try {
+        const session = JSON.parse(sessionCookie.value);
+        if (session.id_pengguna) idPengguna = Number(session.id_pengguna);
+      } catch {
+        // Abaikan
+      }
+    }
+
+    if (!idPengguna) {
+      return NextResponse.json(
+        { message: "Sesi berakhir. Silakan masuk terlebih dahulu." },
+        { status: 401 }
+      );
+    }
+
     const body = await request.json();
     const { idLaporan, rating, ulasan } = body;
 
@@ -17,18 +35,18 @@ export async function POST(request) {
       );
     }
 
-    if (!numRating || numRating < 1 || numRating > 5) {
+    if (!Number.isInteger(numRating) || numRating < 1 || numRating > 5) {
       return NextResponse.json(
         { message: "Silakan pilih bintang penilaian antara 1 sampai 5." },
         { status: 400 }
       );
     }
 
-    // Ambil laporan dari database untuk mendapatkan id_pelapor
     const { data: laporanRow, error: errLap } = await supabase
       .from("laporan")
       .select("id_laporan, id_pelapor, status")
       .eq("id_laporan", numericId)
+      .is("deleted_at", null)
       .maybeSingle();
 
     if (errLap || !laporanRow) {
@@ -38,33 +56,43 @@ export async function POST(request) {
       );
     }
 
-    // Cek sesi pengguna
-    let idPelapor = laporanRow.id_pelapor;
-    const sessionCookie = request.cookies.get("tada_session");
-    if (sessionCookie?.value) {
-      try {
-        const session = JSON.parse(sessionCookie.value);
-        if (session.id_pengguna) {
-          idPelapor = Number(session.id_pengguna);
-        }
-      } catch {
-        // Gunakan id_pelapor dari laporan
-      }
+    if (laporanRow.id_pelapor !== idPengguna) {
+      return NextResponse.json(
+        { message: "Anda tidak berhak memberi penilaian pada laporan milik pelapor lain." },
+        { status: 403 }
+      );
     }
 
-    // Simpan penilaian kepuasan (upsert berdasarkan id_laporan karena UNIQUE)
+    if (laporanRow.status !== "selesai") {
+      return NextResponse.json(
+        { message: "Penilaian hanya dapat diberikan setelah laporan berstatus Selesai." },
+        { status: 409 }
+      );
+    }
+
+    // TC-036: Penilaian ganda ditolak dengan 409
+    const { data: existingRating } = await supabase
+      .from("penilaian_kepuasan")
+      .select("id_penilaian")
+      .eq("id_laporan", numericId)
+      .maybeSingle();
+
+    if (existingRating) {
+      return NextResponse.json(
+        { message: "Laporan ini sudah pernah diberi penilaian sebelumnya." },
+        { status: 409 }
+      );
+    }
+
     const { data: penilaianBaru, error: errInsert } = await supabase
       .from("penilaian_kepuasan")
-      .upsert(
-        {
-          id_laporan: numericId,
-          id_pelapor: idPelapor,
-          rating: numRating,
-          ulasan: ulasan?.trim() || null,
-          waktu_penilaian: new Date().toISOString(),
-        },
-        { onConflict: "id_laporan" }
-      )
+      .insert({
+        id_laporan: numericId,
+        id_pelapor: idPengguna,
+        rating: numRating,
+        ulasan: typeof ulasan === "string" && ulasan.trim() ? ulasan.trim() : null,
+        waktu_penilaian: new Date().toISOString(),
+      })
       .select()
       .single();
 
@@ -76,7 +104,7 @@ export async function POST(request) {
       );
     }
 
-    invalidasiLaporan(); // rata-rata kepuasan di Beranda & Peta
+    invalidasiLaporan();
 
     return NextResponse.json({
       success: true,

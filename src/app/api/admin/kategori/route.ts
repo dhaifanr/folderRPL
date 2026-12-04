@@ -57,6 +57,8 @@ export async function PATCH(request: NextRequest) {
   const nama = typeof body.nama_kategori === "string" ? body.nama_kategori.trim() : "";
   const slaJam =
     body.batas_waktu_sla_jam != null ? Number(body.batas_waktu_sla_jam) : null;
+  const batasKonfirmasi =
+    body.batas_konfirmasi_hari != null ? Number(body.batas_konfirmasi_hari) : null;
 
   if (!idKategori || !nama) {
     return gagal("ID dan nama subkategori wajib diisi.", 400);
@@ -64,11 +66,19 @@ export async function PATCH(request: NextRequest) {
   if (slaJam !== null && slaJam < 1) {
     return gagal("SLA minimal 1 jam.", 400);
   }
+  if (batasKonfirmasi !== null && batasKonfirmasi < 1) {
+    return gagal("Batas konfirmasi minimal 1 hari.", 400);
+  }
 
-  const updateData: { nama_kategori: string; batas_waktu_sla_jam?: number } = {
+  const updateData: {
+    nama_kategori: string;
+    batas_waktu_sla_jam?: number;
+    batas_konfirmasi_hari?: number;
+  } = {
     nama_kategori: nama.slice(0, 100),
   };
   if (slaJam !== null) updateData.batas_waktu_sla_jam = Math.round(slaJam);
+  if (batasKonfirmasi !== null) updateData.batas_konfirmasi_hari = Math.round(batasKonfirmasi);
 
   const { data, error } = await supabase
     .from("kategori_laporan")

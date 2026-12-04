@@ -24,6 +24,13 @@ export async function POST(request) {
       }
     }
 
+    if (!idPelapor) {
+      return NextResponse.json(
+        { message: "Sesi berakhir atau belum masuk. Silakan masuk terlebih dahulu." },
+        { status: 401 }
+      );
+    }
+
     const body = await request.json();
     const {
       judul,
@@ -39,24 +46,32 @@ export async function POST(request) {
       fotoUrl = null,
     } = body;
 
-    if (!judul || !deskripsi) {
+    const judulBersih = typeof judul === "string" ? judul.trim() : "";
+    const deskripsiBersih = typeof deskripsi === "string" ? deskripsi.trim() : "";
+
+    if (!judulBersih || !deskripsiBersih) {
       return NextResponse.json(
         { message: "Judul dan deskripsi laporan wajib diisi." },
         { status: 400 }
       );
     }
 
-    // Ambil data master kategori & wilayah dari cache secara paralel dengan fallback user
-    const [{ katList, wilList }, userFirstRes] = await Promise.all([
-      getMasterData(),
-      !idPelapor
-        ? supabase.from("pengguna").select("id_pengguna").limit(1).maybeSingle()
-        : Promise.resolve({ data: null }),
-    ]);
-
-    if (!idPelapor) {
-      idPelapor = userFirstRes?.data?.id_pengguna || 1;
+    if (!fotoUrl || typeof fotoUrl !== "string") {
+      return NextResponse.json(
+        { message: "Foto bukti kondisi lapangan wajib diunggah." },
+        { status: 400 }
+      );
     }
+
+    if (!subkategori && !kategori) {
+      return NextResponse.json(
+        { message: "Kategori dan subkategori laporan wajib dipilih." },
+        { status: 400 }
+      );
+    }
+
+    // Ambil data master kategori & wilayah dari cache
+    const { katList, wilList } = await getMasterData();
 
     // Cari ID Kategori dari master cache
     const targetKatKey = (subkategori || kategori || "Jalan").toLowerCase();
@@ -110,13 +125,23 @@ export async function POST(request) {
 
     const kodeLaporan = `#TDA-${String(laporanBaru.id_laporan).padStart(4, "0")}`;
 
-    // Catat riwayat status awal & lampiran foto secara paralel (Promise.all)
+    // Catat riwayat status awal, periode SLA awal, & lampiran foto secara paralel (Promise.all)
     const tasksAfterInsert = [
       supabase.from("riwayat_status").insert({
         id_laporan: laporanBaru.id_laporan,
         status_lama: null,
         status_baru: "menunggu_verifikasi",
+        id_pelaku: idPelapor,
         catatan: "Laporan dibuat oleh pelapor.",
+        is_publik: true,
+      }),
+      supabase.from("periode_sla").insert({
+        id_laporan: laporanBaru.id_laporan,
+        urutan_periode: 1,
+        jenis_periode: "awal",
+        waktu_mulai: laporanBaru.tanggal_lapor || new Date().toISOString(),
+        durasi_sla_jam: batasJam,
+        tenggat: tenggatSla,
       }),
     ];
 
@@ -135,12 +160,15 @@ export async function POST(request) {
     await Promise.all(tasksAfterInsert);
     invalidasiLaporan();
 
-    return NextResponse.json({
-      success: true,
-      id_laporan: laporanBaru.id_laporan,
-      kode: kodeLaporan,
-      message: "Laporan berhasil dikirim dan tersimpan di database.",
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        id_laporan: laporanBaru.id_laporan,
+        kode: kodeLaporan,
+        message: "Laporan berhasil dikirim dan tersimpan di database.",
+      },
+      { status: 201 }
+    );
   } catch (err) {
     console.error("[Buat Laporan] Unexpected error:", err);
     return NextResponse.json(

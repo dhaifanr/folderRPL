@@ -16,17 +16,18 @@ export async function GET(request) {
       }
     }
 
-    let query = supabase
-      .from("pengguna")
-      .select("id_pengguna, nama, surel, nomor_telepon, peran, kategori_rentan");
-
-    if (idPengguna) {
-      query = query.eq("id_pengguna", idPengguna);
-    } else {
-      query = query.order("id_pengguna", { ascending: false }).limit(1);
+    if (!idPengguna) {
+      return NextResponse.json(
+        { success: false, message: "Sesi pengguna tidak ditemukan. Silakan masuk kembali." },
+        { status: 401 }
+      );
     }
 
-    const { data: userRow, error } = await query.maybeSingle();
+    const { data: userRow, error } = await supabase
+      .from("pengguna")
+      .select("id_pengguna, nama, surel, nomor_telepon, peran, kategori_rentan")
+      .eq("id_pengguna", idPengguna)
+      .maybeSingle();
 
     if (error || !userRow) {
       return NextResponse.json(
@@ -76,26 +77,13 @@ export async function PUT(request) {
     }
 
     if (!idPengguna) {
-      const { data: fallbackUser } = await supabase
-        .from("pengguna")
-        .select("id_pengguna, surel, peran")
-        .order("id_pengguna", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      if (fallbackUser) {
-        idPengguna = fallbackUser.id_pengguna;
-        sessionObj = fallbackUser;
-      }
-    }
-
-    if (!idPengguna) {
       return NextResponse.json(
-        { message: "Sesi pengguna tidak ditemukan." },
+        { message: "Sesi pengguna tidak ditemukan. Silakan masuk kembali." },
         { status: 401 }
       );
     }
 
-    const validRentan = ["lansia", "anak", "ibu_hamil"].includes(kategori_rentan)
+    const validRentan = ["lansia", "anak", "ibu_hamil", "disabilitas"].includes(kategori_rentan)
       ? kategori_rentan
       : null;
 

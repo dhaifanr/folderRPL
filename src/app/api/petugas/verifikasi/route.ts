@@ -18,8 +18,11 @@ export async function POST(request: NextRequest) {
   } catch {
     // Cookie rusak dianggap belum masuk
   }
-  if (sesi.peran !== "petugas" || !sesi.id_pengguna) {
-    return gagal("Sesi berakhir. Silakan masuk kembali sebagai petugas.", 401);
+  if (!sesi.id_pengguna) {
+    return gagal("Sesi berakhir. Silakan masuk kembali.", 401);
+  }
+  if (sesi.peran !== "petugas") {
+    return gagal("Akses ditolak. Hanya petugas yang dapat memverifikasi laporan.", 403);
   }
   const idVerifikator = Number(sesi.id_pengguna);
 

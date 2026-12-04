@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ModalPopUp from "./ModalPopUp";
 
 type HeaderWargaProps = {
@@ -23,6 +23,20 @@ export default function HeaderWarga({
   const router = useRouter();
   const [loadingKeluar, setLoadingKeluar] = useState(false);
   const [popUpKeluarTerbuka, setPopUpKeluarTerbuka] = useState(false);
+  const [modeRamah, setModeRamah] = useState(false);
+
+  useEffect(() => {
+    const aktif = localStorage.getItem("tada_mode_ramah") === "1";
+    setModeRamah(aktif);
+    document.documentElement.classList.toggle("mode-ramah", aktif);
+  }, []);
+
+  function toggleModeRamah() {
+    const next = !modeRamah;
+    setModeRamah(next);
+    localStorage.setItem("tada_mode_ramah", next ? "1" : "0");
+    document.documentElement.classList.toggle("mode-ramah", next);
+  }
 
   async function handleKeluar() {
     if (loadingKeluar) return;
@@ -65,28 +79,38 @@ export default function HeaderWarga({
 
       <header
         className={
-          transparan
+          modeRamah
+            ? "relative z-20 w-full shrink-0 border-b-2 border-slate-900 bg-white text-slate-900"
+            : transparan
             ? "relative z-20 w-full shrink-0 border-b border-white/20 bg-white/10 backdrop-blur-[4px]"
             : "w-full shrink-0 border-b border-[var(--garis-default)] bg-[var(--bg-permukaan)]"
         }
       >
-        <div className="mx-auto flex h-[64px] w-full max-w-[1440px] items-center justify-between px-6 lg:px-[80px]">
+        <div
+          className={`mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4 px-6 lg:px-[80px] ${
+            modeRamah ? "min-h-[76px] flex-wrap py-3" : "h-[64px]"
+          }`}
+        >
           {/* Sisi Kiri: Logo & Navigasi */}
-          <div className="flex h-full items-center gap-[40px]">
+          <div className={`flex items-center ${modeRamah ? "flex-wrap gap-6" : "h-full gap-[32px]"}`}>
             <Link href="/" className="flex items-baseline gap-[8px] whitespace-nowrap">
               <span className="text-[20px] font-bold leading-[28px] text-[var(--brand-500)]">
                 Tada!
               </span>
               <span
                 className={`hidden text-[14px] font-normal leading-[20px] sm:inline ${
-                  transparan ? "text-white" : "text-[var(--teks-sekunder)]"
+                  modeRamah
+                    ? "text-slate-800"
+                    : transparan
+                    ? "text-white"
+                    : "text-[var(--teks-sekunder)]"
                 }`}
               >
                 Tanggap Sumedang
               </span>
             </Link>
 
-            <nav className="flex h-full items-center gap-[8px]" aria-label="Menu Utama">
+            <nav className={`flex items-center ${modeRamah ? "flex-wrap gap-2" : "h-full gap-[6px]"}`} aria-label="Menu Utama">
               {menuItems.map((item) => {
                 const aktif = menuAktif === item.key;
                 return (
@@ -94,9 +118,15 @@ export default function HeaderWarga({
                     key={item.key}
                     href={item.href}
                     aria-current={aktif ? "page" : undefined}
-                    className={`flex h-full items-center whitespace-nowrap px-[12px] text-[16px] leading-[24px] transition-colors ${
+                    className={`flex items-center whitespace-nowrap px-[12px] text-[16px] leading-[24px] transition-colors ${
+                      modeRamah ? "min-h-[48px] rounded-lg" : "h-full"
+                    } ${
                       aktif
-                        ? "border-b-[3px] border-[var(--brand-500)] font-semibold text-[var(--brand-500)]"
+                        ? modeRamah
+                          ? "border-2 border-slate-900 bg-slate-900 font-bold text-white"
+                          : "border-b-[3px] border-[var(--brand-500)] font-semibold text-[var(--brand-500)]"
+                        : modeRamah
+                        ? "font-semibold text-slate-900 hover:bg-slate-100"
                         : transparan
                         ? "font-medium text-white hover:text-[var(--brand-500)]"
                         : "font-medium text-[var(--teks-sekunder)] hover:text-[var(--teks-utama)]"
@@ -109,16 +139,32 @@ export default function HeaderWarga({
             </nav>
           </div>
 
-          {/* Sisi Kanan: Jika sudah login tampilkan User & Keluar, jika belum tampilkan Masuk & Daftar */}
-          {isLoggedIn ? (
-            <div className="flex items-center gap-4">
+          {/* Sisi Kanan: Mode Ramah + User / Masuk & Daftar */}
+          <div className="flex shrink-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={toggleModeRamah}
+              aria-pressed={modeRamah}
+              title="Aktifkan Mode Ramah (teks besar, kontras tinggi, 1 kolom)"
+              className={`whitespace-nowrap rounded-lg border px-3.5 py-2 text-[13px] font-semibold transition-colors ${
+                modeRamah
+                  ? "border-slate-900 bg-slate-900 text-white"
+                  : transparan
+                  ? "border-white/40 bg-white/10 text-white hover:bg-white/20"
+                  : "border-[var(--garis-tegas)] bg-[var(--bg-lembut)] text-[var(--teks-utama)] hover:bg-[var(--bg-permukaan)]"
+              }`}
+            >
+              {modeRamah ? "Mode Ramah: Aktif" : "Mode Ramah"}
+            </button>
+            {isLoggedIn ? (
+              <div className="flex items-center gap-4">
               {/* Tombol Notifikasi */}
               <Link
                 href="/notifikasi"
                 aria-label="Lihat notifikasi"
                 title="Notifikasi"
                 className={`flex size-10 items-center justify-center rounded-lg transition-colors ${
-                  transparan
+                  transparan && !modeRamah
                     ? "text-white hover:bg-white/15"
                     : menuAktif === "notifikasi"
                     ? "bg-[var(--bg-brand-lembut)] text-[var(--brand-500)]"
@@ -146,7 +192,7 @@ export default function HeaderWarga({
                 href="/profil"
                 title="Pengaturan Profil"
                 className={`flex items-center gap-3 rounded-lg px-2 py-1 transition-colors ${
-                  transparan
+                  transparan && !modeRamah
                     ? "hover:bg-white/15"
                     : menuAktif === "profil"
                     ? "bg-[var(--bg-brand-lembut)]"
@@ -166,14 +212,14 @@ export default function HeaderWarga({
                 <div className="hidden flex-col text-left sm:flex">
                   <span
                     className={`max-w-[140px] truncate text-sm font-semibold leading-5 ${
-                      transparan ? "text-white" : "text-[var(--teks-utama)]"
+                      transparan && !modeRamah ? "text-white" : "text-[var(--teks-utama)]"
                     }`}
                   >
                     {nama}
                   </span>
                   <span
                     className={`text-xs leading-4 ${
-                      transparan ? "text-white/80" : "text-[var(--teks-sekunder)]"
+                      transparan && !modeRamah ? "text-white/80" : "text-[var(--teks-sekunder)]"
                     }`}
                   >
                     {peran}
@@ -189,7 +235,7 @@ export default function HeaderWarga({
                 aria-label="Keluar dari akun"
                 title="Keluar"
                 className={`flex size-10 cursor-pointer items-center justify-center rounded-lg transition-colors disabled:opacity-50 ${
-                  transparan
+                  transparan && !modeRamah
                     ? "text-white hover:bg-red-500/25 hover:text-red-200"
                     : "text-[var(--teks-sekunder)] hover:bg-red-50 hover:text-[var(--teks-bahaya)]"
                 }`}
@@ -226,6 +272,7 @@ export default function HeaderWarga({
               </Link>
             </div>
           )}
+          </div>
         </div>
       </header>
     </>

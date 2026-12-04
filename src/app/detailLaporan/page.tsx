@@ -99,11 +99,17 @@ export default async function DetailLaporanPage({ searchParams }: DetailLaporanP
           .select("id_pengguna, nama")
           .eq("id_pengguna", laporanData.id_pelapor)
           .maybeSingle(),
-    supabase
-      .from("riwayat_status")
-      .select("status_baru, waktu_perubahan, catatan")
-      .eq("id_laporan", laporanData.id_laporan)
-      .order("waktu_perubahan", { ascending: false }),
+    (() => {
+      let q = supabase
+        .from("riwayat_status")
+        .select("status_baru, waktu_perubahan, catatan, is_publik")
+        .eq("id_laporan", laporanData.id_laporan)
+        .order("waktu_perubahan", { ascending: false });
+      if (!["petugas", "pimpinan", "administrator"].includes(peranPengguna.toLowerCase())) {
+        q = q.eq("is_publik", true);
+      }
+      return q;
+    })(),
     supabase
       .from("lampiran_laporan")
       .select("jenis_lampiran, path_berkas")

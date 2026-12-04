@@ -160,6 +160,12 @@ export default function RekapitulasiClient({
     });
   }, [tersaring]);
 
+  function escapeCsvCell(val: string | number) {
+    const str = String(val ?? "");
+    const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+    return `"${safe.replace(/"/g, '""')}"`;
+  }
+
   function handleUnduhCsv() {
     const header = [
       "Kategori",
@@ -170,12 +176,12 @@ export default function RekapitulasiClient({
       "Kepuasan",
     ];
     const rows = tabelBaris.map((r) => [
-      `"${r.kategori}"`,
+      escapeCsvCell(r.kategori),
       r.masuk,
       r.selesai,
       r.terlambat,
-      `"${r.rataDurasi}"`,
-      `"${r.rataRating}"`,
+      escapeCsvCell(r.rataDurasi),
+      escapeCsvCell(r.rataRating),
     ]);
     const csv = [header.join(","), ...rows.map((r) => r.join(","))].join("\n");
     const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
