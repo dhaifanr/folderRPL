@@ -6,8 +6,8 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
   },
   experimental: {
-    cpus: 1,
-    workerThreads: false,
+    cpus: 4,
+    optimizePackageImports: ["@supabase/supabase-js", "leaflet"],
   },
 };
 

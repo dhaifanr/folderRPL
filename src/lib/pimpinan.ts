@@ -73,8 +73,14 @@ export async function ambilUnitPimpinan(
  * Eskalasi otomatis laporan aktif (`menunggu_verifikasi` / `diproses`) yang sudah
  * melewati `tenggat_sla` agar langsung berstatus `tereskalasi` dan tampil di halaman Pimpinan.
  */
+let lastEscalationCheck = 0;
+
 export async function eskalasiLaporanTerlambat(): Promise<void> {
-  const sekarangIso = new Date().toISOString();
+  const now = Date.now();
+  if (now - lastEscalationCheck < 30_000) return;
+  lastEscalationCheck = now;
+
+  const sekarangIso = new Date(now).toISOString();
 
   const { data: terlambatList } = await supabase
     .from("laporan")

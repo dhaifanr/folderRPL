@@ -33,7 +33,12 @@ export default async function HomePage({
 }: {
   searchParams: Promise<{ page?: string }>;
 }) {
-  const { page } = await searchParams;
+  const [{ page }, cookieStore, { laporans, ratings }, { katMap, wilMap }] = await Promise.all([
+    searchParams,
+    cookies(),
+    getDataPublik(),
+    getMasterData(),
+  ]);
   if (page === "petaLaporan") {
     redirect("/petaLaporan");
   }
@@ -48,7 +53,6 @@ export default async function HomePage({
   }
 
   // Ambil sesi pengguna yang sedang login dari cookie tada_session
-  const cookieStore = await cookies();
   const sessionCookie = cookieStore.get("tada_session");
   let isLoggedIn = false;
   let namaPengguna = "Warga";
@@ -68,12 +72,6 @@ export default async function HomePage({
       // Abaikan jika gagal parse
     }
   }
-
-  // Data publik dari cache server (dibatalkan otomatis saat ada laporan baru)
-  const [{ laporans, ratings }, { katMap, wilMap }] = await Promise.all([
-    getDataPublik(),
-    getMasterData(),
-  ]);
 
   const totalLaporan = laporans.length;
   const selesaiLaporan = laporans.filter((r) => r.status === "selesai").length;
@@ -127,17 +125,32 @@ export default async function HomePage({
           aria-hidden="true"
           style={{
             background:
-              "radial-gradient(ellipse 85% 95% at 15% 18%, #0c4aff 0%, #2563eb 38%, rgba(59,130,246,0.35) 68%, rgba(239,246,255,0.9) 92%, #f8fafc 100%)",
+              "radial-gradient(ellipse 75% 95% at 18% 22%, #0c4aff 0%, #1d4ed8 32%, rgba(59,130,246,0.45) 62%, rgba(239,246,255,0.92) 88%, #f8fafc 100%)",
           }}
         />
         <div
-          className="pointer-events-none absolute -right-[120px] -top-[80px] h-[520px] w-[620px] rounded-full opacity-70 blur-[90px]"
+          className="pointer-events-none absolute -right-[60px] -top-[60px] h-[560px] w-[680px]"
           aria-hidden="true"
           style={{
             background:
-              "radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(219,234,254,0.4) 60%, transparent 100%)",
+              "radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(239,246,255,0.6) 45%, transparent 72%)",
           }}
         />
+
+        {/* Ilustrasi 3D Megaphone TADA! — Posisi & arah tepat sesuai Figma 519:6318 (corong ke kiri, tangan dari kanan, di belakang kartu metrik) */}
+        <div
+          className="pointer-events-none absolute -right-[110px] -top-[40px] z-[5] hidden w-[740px] lg:block xl:-right-[60px] xl:-top-[60px] xl:w-[820px]"
+          aria-hidden="true"
+        >
+          <Image
+            src="/images/megaphone-tada.png"
+            alt=""
+            width={820}
+            height={680}
+            priority
+            className="h-auto w-full -scale-x-100 rotate-[14deg] object-contain drop-shadow-[0_28px_48px_rgba(12,74,255,0.22)]"
+          />
+        </div>
 
         {/* Glassmorphic Header */}
         <HeaderWarga
@@ -149,8 +162,8 @@ export default async function HomePage({
         />
 
         {/* Konten Hero & 4 Kartu Metrik */}
-        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col px-6 pb-[56px] pt-[56px] lg:px-[80px]">
-          <section className="relative flex w-full flex-col items-center justify-between gap-[32px] lg:flex-row">
+        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col px-6 pb-[56px] pt-[72px] lg:px-[80px]">
+          <section className="relative flex w-full flex-col items-start justify-between gap-[32px] lg:flex-row">
             <div className="flex max-w-[600px] flex-1 flex-col items-start gap-[20px]">
               <h1 className="text-[32px] font-extrabold leading-[40px] text-white sm:text-[38px] sm:leading-[46px]">
                 Laporkan masalah di sekitarmu, pantau sampai selesai
@@ -178,15 +191,17 @@ export default async function HomePage({
               </div>
             </div>
 
-            {/* Ilustrasi 3D Megaphone TADA! (Figma 519:6318) */}
-            <div className="relative flex w-full max-w-[460px] shrink-0 items-center justify-center lg:w-[460px]">
+            {/* Spacer kanan di desktop agar teks tidak menabrak megafon */}
+            <div className="hidden h-[250px] w-[480px] shrink-0 lg:block" aria-hidden="true" />
+
+            {/* Megafon versi mobile */}
+            <div className="relative flex w-full max-w-[380px] self-center lg:hidden">
               <Image
                 src="/images/megaphone-tada.png"
                 alt="Ilustrasi Megafon Tada!"
-                width={460}
-                height={380}
-                priority
-                className="h-auto w-full max-w-[440px] -rotate-[12deg] object-contain drop-shadow-[0_24px_40px_rgba(12,74,255,0.22)]"
+                width={380}
+                height={320}
+                className="h-auto w-full object-contain drop-shadow-[0_20px_32px_rgba(12,74,255,0.2)]"
               />
             </div>
           </section>
@@ -194,12 +209,12 @@ export default async function HomePage({
           {/* Ringkasan Metrik Layanan (4 Pill Cards) */}
           <section
             aria-label="Ringkasan layanan dari database"
-            className="mt-[48px] grid w-full grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-4"
+            className="relative z-10 mt-[48px] grid w-full grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-4"
           >
             {metrics.map((metric) => (
               <div
                 key={metric.label}
-                className="flex flex-col items-start gap-[4px] rounded-[48px] border border-white/80 bg-white/80 px-[32px] py-[22px] shadow-[0_10px_32px_rgba(12,74,255,0.08)] backdrop-blur-md"
+                className="flex flex-col items-start gap-[4px] rounded-[48px] border border-white/80 bg-white/90 px-[32px] py-[22px] shadow-[0_10px_32px_rgba(12,74,255,0.08)]"
               >
                 <p className="text-[14px] font-normal leading-[20px] text-[var(--teks-sekunder)]">
                   {metric.label}
@@ -236,7 +251,7 @@ export default async function HomePage({
               {WORKFLOW_STEPS.map((step) => (
                 <div
                   key={step.title}
-                  className="flex flex-col items-start gap-[8px] rounded-[40px] border border-white/85 bg-white/85 px-[28px] py-[24px] shadow-[0_8px_28px_rgba(15,23,42,0.06)] backdrop-blur-md"
+                  className="flex flex-col items-start gap-[8px] rounded-[40px] border border-white/85 bg-white/92 px-[28px] py-[24px] shadow-[0_8px_28px_rgba(15,23,42,0.06)]"
                 >
                   <h3 className="text-[18px] font-semibold leading-[26px] text-[var(--teks-utama)]">
                     {step.title}

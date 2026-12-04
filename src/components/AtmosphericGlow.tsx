@@ -3,31 +3,13 @@ export default function AtmosphericGlow() {
     <div
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#f8fafc]"
       aria-hidden="true"
-    >
-      {/* Top-left soft blue glow */}
-      <div
-        className="absolute -left-[220px] -top-[220px] h-[640px] w-[760px] rounded-full opacity-55 blur-[110px]"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(59,130,246,0.55) 0%, rgba(147,197,253,0.22) 55%, transparent 80%)",
-        }}
-      />
-      {/* Top-right soft blue glow */}
-      <div
-        className="absolute -right-[180px] top-[60px] h-[560px] w-[720px] rounded-full opacity-45 blur-[120px]"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(59,130,246,0.4) 0%, rgba(191,219,254,0.18) 60%, transparent 85%)",
-        }}
-      />
-      {/* Bottom vibrant blue wash */}
-      <div
-        className="absolute -bottom-[260px] -left-[160px] -right-[160px] h-[520px] rounded-[50%] opacity-60 blur-[90px]"
-        style={{
-          background:
-            "radial-gradient(ellipse at center, rgba(37,99,235,0.55) 0%, rgba(96,165,250,0.28) 50%, transparent 80%)",
-        }}
-      />
-    </div>
+      style={{
+        backgroundImage: [
+          "radial-gradient(680px 520px at 8% 4%, rgba(59,130,246,0.22) 0%, rgba(147,197,253,0.08) 55%, transparent 80%)",
+          "radial-gradient(640px 480px at 94% 18%, rgba(59,130,246,0.16) 0%, rgba(191,219,254,0.06) 55%, transparent 80%)",
+          "radial-gradient(120% 420px at 50% 102%, rgba(37,99,235,0.28) 0%, rgba(96,165,250,0.12) 50%, transparent 82%)",
+        ].join(", "),
+      }}
+    />
   );
 }
